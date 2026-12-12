@@ -111,7 +111,7 @@ describe('reading the industrial census', () => {
     // and the century chart uses the same settled figure
     const rows = industryRows(revised, 'valueAdded')
     expect(rows.map((r) => r.tick)).toEqual([0, 1])
-    expect(rows[1].values.agri).toBe(40)
+    expect(rows[1].values['agri']).toBe(40)
   })
 
   it('reports the drift in composition since the first census, in points', () => {

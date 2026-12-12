@@ -3,6 +3,7 @@
   "compilerOptions": {
     "types": ["node"]
   },
+  "exclude": ["tests/visual"],
   "include": [
     "packages/engine/src",
     "packages/observation/src",

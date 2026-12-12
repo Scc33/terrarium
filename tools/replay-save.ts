@@ -150,7 +150,7 @@ export function parseArgs(argv: readonly string[]): ReplayArgs {
  * was taken from, so unwrapping it is reading the same document. */
 export function loadSave(path: string): SaveFile {
   const parsed = JSON.parse(readFileSync(path, 'utf-8')) as Record<string, unknown>
-  const save = ('run' in parsed ? parsed.run : parsed) as SaveFile
+  const save = ('run' in parsed ? parsed['run'] : parsed) as SaveFile
   if (!save?.params || !save?.seed || !Array.isArray(save.actionLog)) {
     throw new Error(`${path} is neither a save file nor a terrarium data export`)
   }
@@ -408,7 +408,7 @@ export function ceilings(final: TrueState): Array<{ id: string; ceiling: string;
     },
     {
       id: 'technology_attainment',
-      ceiling: `${(100 * resting).toFixed(1)}`,
+      ceiling: (100 * resting).toFixed(1),
       note:
         `output-weighted catch-up fixed point at this run's absorption ${absorption.toFixed(2)}, ` +
         `research intensity and frontier growth ${(400 * frontierQ).toFixed(1)}%/yr — research raises the frontier too`,
@@ -475,7 +475,7 @@ function main(argv: readonly string[]): void {
   const elided = save.actionLog.length - turnsInHorizon
   console.log(
     `  ${turnsInHorizon} turns${elided > 0 ? ` (${elided} later ones outside this horizon)` : ''}, ` +
-    `${[...kinds].map(([k, n]) => `${k} ${n}`).join(', ')}`,
+    [...kinds].map(([k, n]) => `${k} ${n}`).join(', '),
   )
 
   const results = args.arms.map((id) => runArm(id, save, plan))

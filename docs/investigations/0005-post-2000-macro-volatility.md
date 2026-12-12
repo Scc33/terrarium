@@ -71,7 +71,7 @@ The engine was measured from 1946 through 2046 under three kinds of play:
 - random policy, counting only quarters the player was still in power when deciding whether a
   failure was player-reachable.
 
-The capacity-building policy is the one in `tools/indicator-ranges.ts`: attempt to invest 2
+The capacity-building policy is the one in `tools/studies/indicator-ranges.ts`: attempt to invest 2
 money in every capacity every eight quarters. Published ranges used first prints from a fully
 surveyed 30-seed × 6-country sweep. A separate Meridia sweep compared the same policy with
 standing research appropriations of 0%, 2%, and 5% of official GDP.

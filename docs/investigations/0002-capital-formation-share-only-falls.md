@@ -36,7 +36,7 @@ developmental
   K / annual Y    0.7   0.6   0.6   0.5   0.5   0.5   0.4   0.5   0.5   0.5
 ```
 
-("developmental" = all four capacities funded every 8 quarters, the `tools/indicator-ranges.ts`
+("developmental" = all four capacities funded every 8 quarters, the `tools/studies/indicator-ranges.ts`
 policy. Total final expenditure = C + I + G + X, real at base prices.)
 
 **Exports respond to policy and capital formation does not.** The export share is flat under

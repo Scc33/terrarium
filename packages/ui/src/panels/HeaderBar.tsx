@@ -47,7 +47,7 @@ export function HeaderBar({
   onWealth?: () => void
   onAtlas: () => void
   /** present only once the run has ended and a report card exists */
-  onVerdict?: () => void
+  onVerdict?: (() => void) | undefined
 }) {
   const t = pub.treasury
   const capital = capitalReading(pub, null)

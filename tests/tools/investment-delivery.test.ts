@@ -3,7 +3,7 @@ import { createCountryParams, init, SECTOR_IDS, type TrueState } from '../../pac
 import { sectorRecord } from '../../packages/engine/src/math'
 import {
   createTally, deliveryWorksheet, describeTally, outageProbe, tallyQuarter,
-} from '../../tools/measure-investment-delivery'
+} from '../../tools/studies/measure-investment-delivery'
 
 function goods(manuf: number, services: number): TrueState {
   const initial = init(createCountryParams('meridia', 'delivery-fixture'), 'delivery-fixture')

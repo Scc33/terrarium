@@ -43,8 +43,8 @@ const yearOf = (q: number) => FIRST_YEAR + Math.floor(q / 4)
  * fail. So the bands are rendered from the arrays the grader itself reads, and
  * the trailing F is stated by the tables' own convention: below every cut.
  */
-const band = <T extends { atLeast: number; grade: string }>(
-  cuts: readonly T[],
+const band = (
+  cuts: readonly { atLeast: number; grade: string }[],
   fmt: (v: number) => string,
 ) => `${cuts.map((c) => `${c.grade} at ${fmt(c.atLeast)}`).join(', ')}, F below that.`
 

@@ -103,7 +103,7 @@ describe('neutralPolicyRateOf', () => {
   })
 
   it('agrees with the neutral-rate study’s reading of the truth', () => {
-    // `tools/measure-neutral-rate.ts` defines neutral as the posted rate less
+    // `tools/studies/measure-neutral-rate.ts` defines neutral as the posted rate less
     // the real-rate gap; the closed form must be the same number
     for (const s of [play(8), play(20), play(80)]) {
       const fromGap = s.gov.dials.policyRate - (privateRealRate(s) - NATURAL_REAL_RATE)

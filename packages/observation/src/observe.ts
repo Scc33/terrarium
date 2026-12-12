@@ -262,6 +262,7 @@ function statutes(state: TrueState): PublishedStatute[] {
 }
 
 export function observe(state: TrueState): PublishedState {
+  const reportCard = reportCardOf(state)
   const indicators: PublishedState['indicators'] = {}
   for (const id of INDICATOR_IDS) {
     const points = state.stats.series[id]
@@ -417,6 +418,6 @@ export function observe(state: TrueState): PublishedState {
           }
         : null,
     lastElection: state.politics.lastElection ? { ...state.politics.lastElection } : null,
-    reportCard: reportCardOf(state),
+    ...(reportCard && { reportCard }),
   }
 }

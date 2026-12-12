@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { createCountryParams, init, rngFor } from '../../packages/engine/src/index'
 import { cohorts } from '../../packages/engine/src/pipeline/cohorts'
 import { labor } from '../../packages/engine/src/pipeline/labor'
-import { auditQuarter, createAudit, studyProvenance } from '../../tools/measure-capital-ownership'
+import { auditQuarter, createAudit, studyProvenance } from '../../tools/studies/measure-capital-ownership'
 
 describe('capital ownership study provenance', () => {
   it('distinguishes clean, unstaged, staged and untracked inputs at the same HEAD', () => {

@@ -114,39 +114,39 @@ describe('what the document refuses', () => {
   })
 
   it('rejects a document from a newer build instead of guessing', () => {
-    bad((raw) => { raw.version = COUNTRY_DOCUMENT_VERSION + 1 }, /reads up to/)
+    bad((raw) => { raw['version'] = COUNTRY_DOCUMENT_VERSION + 1 }, /reads up to/)
   })
 
   it('rejects an unknown age shape', () => {
-    bad((raw) => { raw.ageShape = 'lunar' }, /age shape must be one of/)
+    bad((raw) => { raw['ageShape'] = 'lunar' }, /age shape must be one of/)
   })
 
   it('rejects out-of-range parameters with the reason', () => {
-    bad((raw) => { (raw.params as Record<string, unknown>).development = 4 }, /development 4 outside/)
-    bad((raw) => { (raw.params as Record<string, unknown>).openness = -1 }, /openness -1 outside/)
+    bad((raw) => { (raw['params'] as Record<string, unknown>)['development'] = 4 }, /development 4 outside/)
+    bad((raw) => { (raw['params'] as Record<string, unknown>)['openness'] = -1 }, /openness -1 outside/)
   })
 
   it('rejects non-finite numbers, which JSON smuggles in as null', () => {
-    bad((raw) => { (raw.params as Record<string, unknown>).development = null }, /not a finite number/)
+    bad((raw) => { (raw['params'] as Record<string, unknown>)['development'] = null }, /not a finite number/)
     bad((raw) => {
-      const caps = (raw.params as Record<string, unknown>).capacities as Record<string, unknown>
-      caps.tax = 'high'
+      const caps = (raw['params'] as Record<string, unknown>)['capacities'] as Record<string, unknown>
+      caps['tax'] = 'high'
     }, /capacities.tax is not a finite number/)
   })
 
   it('rejects a missing record rather than defaulting it', () => {
-    bad((raw) => { delete (raw.params as Record<string, unknown>).cohortSizes }, /cohortSizes is missing/)
-    bad((raw) => { delete (raw.params as Record<string, unknown>).enfranchisement }, /enfranchisement is missing/)
+    bad((raw) => { delete (raw['params'] as Record<string, unknown>)['cohortSizes'] }, /cohortSizes is missing/)
+    bad((raw) => { delete (raw['params'] as Record<string, unknown>)['enfranchisement'] }, /enfranchisement is missing/)
   })
 
   it('rejects a blank name', () => {
-    bad((raw) => { (raw.params as Record<string, unknown>).name = '   ' }, /name is blank/)
+    bad((raw) => { (raw['params'] as Record<string, unknown>)['name'] = '   ' }, /name is blank/)
   })
 
   it('drops unknown fields instead of carrying them into the engine', () => {
     const raw = JSON.parse(JSON.stringify(draft())) as Record<string, unknown>
-    ;(raw.params as Record<string, unknown>).__proto__polluted = true
-    ;(raw.params as Record<string, unknown>).secretGdp = 9999
+    ;(raw['params'] as Record<string, unknown>)['__proto__polluted'] = true
+    ;(raw['params'] as Record<string, unknown>)['secretGdp'] = 9999
     const parsed = parseCountryDocument(raw)
     expect(parsed.params).not.toHaveProperty('secretGdp')
     expect(countryFromDocument(parsed)).not.toHaveProperty('secretGdp')

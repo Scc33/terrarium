@@ -204,13 +204,13 @@ function readStructure(raw: unknown): CountryStructure {
   if (raw === null || typeof raw !== 'object') throw new InvalidCountryError('structure is not an object')
   const source = raw as Record<string, unknown>
   return {
-    outputMix: numberRecord(source.outputMix, SECTOR_IDS, 'structure.outputMix'),
-    employmentMix: numberRecord(source.employmentMix, SECTOR_IDS, 'structure.employmentMix'),
-    capitalMix: numberRecord(source.capitalMix, SECTOR_IDS, 'structure.capitalMix'),
+    outputMix: numberRecord(source['outputMix'], SECTOR_IDS, 'structure.outputMix'),
+    employmentMix: numberRecord(source['employmentMix'], SECTOR_IDS, 'structure.employmentMix'),
+    capitalMix: numberRecord(source['capitalMix'], SECTOR_IDS, 'structure.capitalMix'),
     debtToGdp: numberField(source, 'debtToGdp', 'structure.debtToGdp'),
     creditToGdp: numberField(source, 'creditToGdp', 'structure.creditToGdp'),
     reserveCoverage: numberField(source, 'reserveCoverage', 'structure.reserveCoverage'),
-    institutions: numberRecord(source.institutions, INSTITUTION_IDS, 'structure.institutions'),
+    institutions: numberRecord(source['institutions'], INSTITUTION_IDS, 'structure.institutions'),
   }
 }
 
@@ -223,10 +223,10 @@ export function parseCountryDocument(raw: unknown): CountryDocument {
   if (raw === null || typeof raw !== 'object') throw new InvalidCountryError('not a country document')
   const source = raw as Record<string, unknown>
 
-  if (source.format !== COUNTRY_DOCUMENT_FORMAT) {
+  if (source['format'] !== COUNTRY_DOCUMENT_FORMAT) {
     throw new InvalidCountryError('not a Terrarium country document')
   }
-  const version = source.version
+  const version = source['version']
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     throw new InvalidCountryError('document version is missing or malformed')
   }
@@ -236,45 +236,45 @@ export function parseCountryDocument(raw: unknown): CountryDocument {
     )
   }
 
-  const ageShape = source.ageShape
+  const ageShape = source['ageShape']
   if (typeof ageShape !== 'string' || !COUNTRY_ARCHETYPE_IDS.includes(ageShape as CountryArchetypeId)) {
     throw new InvalidCountryError(
       `age shape must be one of ${COUNTRY_ARCHETYPE_IDS.join(', ')}`,
     )
   }
 
-  if (source.params === null || typeof source.params !== 'object') {
+  if (source['params'] === null || typeof source['params'] !== 'object') {
     throw new InvalidCountryError('document carries no parameters')
   }
-  const rawParams = source.params as Record<string, unknown>
+  const rawParams = source['params'] as Record<string, unknown>
 
   const params: CountryParams = {
-    name: cleanText(rawParams.name, MAX_NAME, 'name'),
+    name: cleanText(rawParams['name'], MAX_NAME, 'name'),
     development: numberField(rawParams, 'development', 'development'),
     openness: numberField(rawParams, 'openness', 'openness'),
-    capacities: numberRecord(rawParams.capacities, CAPACITY_IDS, 'capacities'),
-    cohortSizes: numberRecord(rawParams.cohortSizes, COHORT_IDS, 'cohortSizes'),
-    enfranchisement: numberRecord(rawParams.enfranchisement, COHORT_IDS, 'enfranchisement'),
-    ...(rawParams.structure !== undefined ? { structure: readStructure(rawParams.structure) } : {}),
+    capacities: numberRecord(rawParams['capacities'], CAPACITY_IDS, 'capacities'),
+    cohortSizes: numberRecord(rawParams['cohortSizes'], COHORT_IDS, 'cohortSizes'),
+    enfranchisement: numberRecord(rawParams['enfranchisement'], COHORT_IDS, 'enfranchisement'),
+    ...(rawParams['structure'] !== undefined ? { structure: readStructure(rawParams['structure']) } : {}),
     authored: true,
   }
   if (!params.name) throw new InvalidCountryError('country name is blank')
 
-  const dossierRaw = (source.dossier ?? {}) as Record<string, unknown>
+  const dossierRaw = (source['dossier'] ?? {}) as Record<string, unknown>
   const doc: CountryDocument = {
     format: COUNTRY_DOCUMENT_FORMAT,
     version,
     ageShape: ageShape as CountryArchetypeId,
     params,
     dossier: {
-      byline: cleanText(dossierRaw.byline ?? 'An authored posting', MAX_BYLINE, 'byline'),
+      byline: cleanText(dossierRaw['byline'] ?? 'An authored posting', MAX_BYLINE, 'byline'),
       summary: cleanText(
-        dossierRaw.summary ?? 'A 1946 settlement nobody has balanced.',
+        dossierRaw['summary'] ?? 'A 1946 settlement nobody has balanced.',
         MAX_SUMMARY,
         'summary',
       ),
-      opportunities: cleanNotes(dossierRaw.opportunities, 'opportunities'),
-      pressures: cleanNotes(dossierRaw.pressures, 'pressures'),
+      opportunities: cleanNotes(dossierRaw['opportunities'], 'opportunities'),
+      pressures: cleanNotes(dossierRaw['pressures'], 'pressures'),
     },
   }
 

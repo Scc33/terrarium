@@ -23,12 +23,12 @@ import {
   type GameMode,
   type GameRules,
   type Qtr,
-  type Rng,
   type SectorId,
   type TurnActions,
   type TrueState,
   type Turbulence,
 } from '@terrarium/engine'
+import type { RunnerPolicy } from './policies'
 import { DEBT_FREE_RATIO, debtToGdp } from './debt'
 
 export interface TrajectoryPoint {
@@ -132,17 +132,17 @@ export interface RunObserver {
 export interface RunOptions {
   seed: string
   ticks: number
-  script?: ActionLog
+  script?: ActionLog | undefined
   params?: CountryParams
   /** ignored when an explicit params vector is supplied */
-  country?: CountryScenarioId
+  country?: CountryScenarioId | undefined
   /** if set, generates actions on the fly (random-policy runs) */
-  policy?: (state: TrueState, rng: Rng, tick: number) => Action[]
+  policy?: RunnerPolicy | undefined
   /** Independent from the simulation seed when an experiment needs country,
    * shocks, and government behavior to vary on separate axes. */
   policySeed?: string
   /** Immutable rules for the run; ordinary balance baselines omit them. */
-  rules?: GameMode | Partial<GameRules>
+  rules?: GameMode | Partial<GameRules> | undefined
   /** When the player takes office (ADR-0021) and how often the world breaks
    * (ADR-0046); baselines omit both. They let a tool replay a real save — a run
    * that dropped either would score a different century from the save's. */

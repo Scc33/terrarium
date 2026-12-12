@@ -88,7 +88,7 @@ export function createSave(
   rules: GameMode | Partial<GameRules> = 'standard',
   appointedAt: Qtr = 0,
   turbulence: Turbulence = ORDINARY_TURBULENCE,
-): SaveFile {
+): SaveFile & Required<Pick<SaveFile, 'rules' | 'appointedAt' | 'turbulence'>> {
   return {
     version: { engine: ENGINE_VERSION, schema: SCHEMA_VERSION },
     params,

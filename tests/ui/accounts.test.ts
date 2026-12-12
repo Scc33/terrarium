@@ -92,7 +92,7 @@ describe('the century of the mix', () => {
     })
     const rows = accountRows(wrong)
     expect(rows).toHaveLength(2)
-    expect(rows[0].values.investment_share).toBe(0)
+    expect(rows[0].values['investment_share']).toBe(0)
   })
 
   it('returns nothing at all when the accounts were never compiled', () => {

@@ -4,13 +4,13 @@ import { TooltipLabel } from '../Tooltip/Tooltip'
 export interface SliderFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label: string
   displayValue: string
-  currentDisplayValue?: string
+  currentDisplayValue?: string | undefined
   changeDisplayValue?: string
   dirty?: boolean
   hint?: string
   politicalCost?: number
   onStep?: (direction: -1 | 1) => void
-  onReset?: () => void
+  onReset?: (() => void) | undefined
   /** anything the dial owes the player about the order they have drafted —
    * rendered inside the field, below the was/change line, and only while it
    * is dirty. A clean dial has drafted nothing to explain. */

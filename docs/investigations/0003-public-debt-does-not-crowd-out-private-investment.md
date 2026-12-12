@@ -4,7 +4,7 @@
 `aa97426`
 **Raised by:** a playtest in which sustained deficits produced little visible penalty.
 **Measured at:** engine `1e91d44`, 200 paired seeds × 80 quarters on Meridia. The
-reproducible harness is `tools/measure-deficit-effects.ts`.
+reproducible harness is `tools/studies/measure-deficit-effects.ts`.
 
 ## The short answer
 

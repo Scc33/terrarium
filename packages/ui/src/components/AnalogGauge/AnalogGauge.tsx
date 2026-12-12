@@ -68,7 +68,7 @@ export function AnalogGauge({
 }: {
   indicator: IndicatorId
   series: IndicatorSeries
-  presentation?: InstrumentPresentation
+  presentation?: InstrumentPresentation | undefined
   now: number
 }) {
   const names = presentation?.names ?? NAMES[indicator]

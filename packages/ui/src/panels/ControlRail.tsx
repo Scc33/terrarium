@@ -49,7 +49,7 @@ export function ControlRail({
    * same subject as the dials below it, and because the letterhead's metrics
    * strip is already wider than 1280 can show. */
   onOpenRecord: () => void
-  onClose?: () => void
+  onClose?: (() => void) | undefined
   /** Desktop gives the wall the cabinet's width; smaller screens keep using
    * the existing modal drawer and therefore hide this control. */
   onCollapse: () => void

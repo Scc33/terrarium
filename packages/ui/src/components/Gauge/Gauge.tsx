@@ -10,11 +10,11 @@ import { TerminalTicker } from '../TerminalTicker/TerminalTicker'
 interface GaugeProps {
   indicator: IndicatorId
   access: InstrumentAccess
-  series?: IndicatorSeries
+  series?: IndicatorSeries | undefined
   presentation?: InstrumentPresentation
   now: number
   appointedAt: number
-  onOpenCapacity?: () => void
+  onOpenCapacity?: (() => void) | undefined
 }
 
 export function Gauge({ indicator, access, series, presentation, now, appointedAt, onOpenCapacity }: GaugeProps) {

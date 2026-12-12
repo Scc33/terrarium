@@ -373,21 +373,20 @@ export interface ProceduralCountryOptions {
 }
 
 function cloneParams(params: CountryParams): CountryParams {
+  const { pyramid, structure } = params
   return {
     ...params,
     capacities: { ...params.capacities },
     cohortSizes: { ...params.cohortSizes },
     enfranchisement: { ...params.enfranchisement },
-    pyramid: params.pyramid ? [...params.pyramid] : undefined,
-    structure: params.structure
-      ? {
-          ...params.structure,
-          outputMix: { ...params.structure.outputMix },
-          employmentMix: { ...params.structure.employmentMix },
-          capitalMix: { ...params.structure.capitalMix },
-          institutions: { ...params.structure.institutions },
-        }
-      : undefined,
+    ...(pyramid && { pyramid: [...pyramid] }),
+    ...(structure && { structure: {
+      ...structure,
+      outputMix: { ...structure.outputMix },
+      employmentMix: { ...structure.employmentMix },
+      capitalMix: { ...structure.capitalMix },
+      institutions: { ...structure.institutions },
+    } }),
   }
 }
 

@@ -37,7 +37,7 @@ developmental
   agri/ruralLF  88.1   92.0   92.0   92.0   92.0   92.0   92.0   92.0   91.8   91.7
 ```
 
-("developmental" = all four capacities funded every 8 quarters, the `tools/indicator-ranges.ts`
+("developmental" = all four capacities funded every 8 quarters, the `tools/studies/indicator-ranges.ts`
 policy. `headroom/LF` is the valve's unused absorption as a share of the labour force.)
 
 **The valve is jammed fully open from 1956 to 2050 in essentially every run.** Agricultural

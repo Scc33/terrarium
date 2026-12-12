@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   const profile = arg('profile', 'draft') as CountryFuzzProfile
   const policy = arg('policy', 'random') as PolicyId
   const seedPrefix = arg('seed', 'country-fuzz')
-  const invocationDirectory = process.env.INIT_CWD ?? process.cwd()
+  const invocationDirectory = process.env['INIT_CWD'] ?? process.cwd()
   const output = resolve(invocationDirectory, arg('output', 'country-fuzz-artifacts'))
 
   if (!COUNTRY_FUZZ_PROFILES.includes(profile)) {

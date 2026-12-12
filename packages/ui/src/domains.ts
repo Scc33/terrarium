@@ -9,7 +9,7 @@
  * instruments and remembering what they looked like last time.
  *
  * So faces are FIXED, per indicator, and they are measured rather than
- * guessed — `tools/indicator-ranges.ts` runs a fully-surveyed century under
+ * guessed — `tools/studies/indicator-ranges.ts` runs a fully-surveyed century under
  * every government in `packages/runner/src/survey.ts` and reports where each
  * series actually lives. Domains here cover roughly the 1st–99th percentile
  * of that, rounded outward to a readable number.

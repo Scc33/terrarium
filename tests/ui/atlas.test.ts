@@ -211,7 +211,7 @@ describe('the aside on a step', () => {
     const production = architecture.pipeline.find((step) => step.name === 'production')
     expect(production).toBeDefined()
     if (!production) return
-    expect(PIPELINE_NOTES.production).toBeUndefined()
+    expect(PIPELINE_NOTES['production']).toBeUndefined()
     expect(positionNote(architecture, production)).toContain('foreignInvestment')
     expect(positionNote(architecture, production)).toContain('environment')
   })

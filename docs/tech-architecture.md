@@ -36,6 +36,7 @@ terrarium/
 │   │   │   ├── state/
 │   │   │   │   ├── schema.ts     # all state interfaces + id lists + SCHEMA_VERSION
 │   │   │   │   ├── validate.ts   # invariant checks
+│   │   │   │   ├── openingDemography.ts # opening population and workforce
 │   │   │   │   └── init.ts       # country generation; self-calibrating opening budget
 │   │   │   ├── pipeline/         # one file per step, in TICK_ORDER (§4)
 │   │   │   │   ├── pipeline.ts   # the ordered fold; TICK_ORDER lives here
@@ -44,6 +45,7 @@ terrarium/
 │   │   │   │   ├── monetary.ts prices.ts
 │   │   │   │   ├── labor.ts cohorts.ts statistics.ts politics.ts
 │   │   │   │   ├── derive.ts     # pure read-models over state (no step owns them)
+│   │   │   │   ├── derived/      # household and governance calculations behind derive.ts
 │   │   │   │   └── funding.ts    # short/long funding, on state AND scalars (ADR-0047)
 │   │   │   ├── events/           # the wire (ADR-0031): a step names an event, this words it
 │   │   │   │   ├── ids.ts        # EVENT_IDS / DESK_IDS — a leaf, so schema.ts can type NewsItem
@@ -52,7 +54,7 @@ terrarium/
 │   │   │   │   ├── file.ts       # an id → the NewsItem, drawn on obs:news:* substreams
 │   │   │   │   ├── rules.ts      # declarative condition and milestone catalogue
 │   │   │   │   └── conditions.ts # desk machinery: budget, cooldown and filing
-│   │   │   ├── actions/          # Action union + apply/legality
+│   │   │   ├── actions/          # action types, dials, pricing, application and dispatches
 │   │   │   └── rng/rng.ts        # seeded PRNG + substream derivation (§6)
 │   │   └── package.json          # no dependencies, by rule
 │   │
@@ -70,6 +72,7 @@ terrarium/
 │   │   │   ├── store/            # zustand game store + IndexedDB persistence
 │   │   │   ├── panels/           # header, rail, news wire, ledger, overlays
 │   │   │   ├── components/       # gauges, tiles, ink charts, labels
+│   │   │   ├── manual.ts         # handbook and search, with generated sections in manual/
 │   │   │   ├── wallPlan.ts       # the height budget (pure, tested)
 │   │   │   ├── newspaper.ts      # editions, page bands, the archive (pure, tested) — ADR-0031
 │   │   │   ├── domains.ts        # FIXED per-indicator dial faces (ADR-0006)
@@ -96,13 +99,17 @@ terrarium/
 │   ├── golden/                   # exact replay tests (§7.1)
 │   ├── properties/               # statistical claims across seeds (§7.2)
 │   ├── contract/                 # the UI↔engine data boundary (§1.1)
+│   ├── tools/                    # scanner, source budgets, lint and study contracts
+│   ├── visual/                   # Playwright specs and shared game setup
 │   └── ui/                       # pure UI modules — NOT rendered components (§7.4)
 │
 └── tools/
     ├── bless.ts                  # re-bless golden snapshots after intentional changes
     ├── diff-state.ts             # show which variables moved between two states
     ├── golden-cases.ts           # the golden case table
-    └── indicator-ranges.ts       # `pnpm ranges` — measures a century for dial faces
+    ├── replay-save.ts            # replay and analyse a played game
+    ├── lint/                     # import boundaries and shared module budgets
+    └── studies/                  # balance experiments, indicator ranges and HDI analysis
 ```
 
 ### 1.1 Boundary enforcement
@@ -577,10 +584,10 @@ century and rejects a face an instrument spends >2% of its life pegged against),
 `atlas` (the scanned map is still of this repository — its pipeline against the engine's live
 `TICK_ORDER`, its seams against files the scan found).
 
-Layout itself is verified by `tests/visual/ui.spec.ts`, a Playwright suite whose default viewport
-is **1280×720**. It asserts that the dense wall has no page or horizontal scroll, no clipped rack
-labels, no below-fold rack, no tile shear, and no console errors; it also snapshots the main
-cabinet and overlay states and checks the tablet and smaller-laptop layouts. Run it with
+Layout is verified by the Playwright specs in `tests/visual/`. Their default viewport
+is **1280×720**. The tests check for page scroll, clipped rack labels, tiles that overflow
+their slots, instruments below the fold and console errors. They also compare screenshots of
+the cabinet and overlays and check tablet and smaller-laptop layouts. Run it with
 `pnpm test:visual`.
 
 ### 7.5 Coverage
@@ -622,6 +629,16 @@ a floor to prevent regression; raise it, never lower it to green a build. The UI
   Typed linting also selects the engine project. The lint import allowlist remains the boundary
   against cross-package imports; `types: []` only limits automatically included globals
   (ADR-0041).
+- The UI app inherits `tsconfig.base.json` alongside the other projects. Shared checks include
+  exact optional properties, bracket access for index signatures, consistent return paths
+  and explicit overrides. Unreachable code and unused labels fail the build. The scanner
+  and Vite config also enable `noUncheckedIndexedAccess`. The game and its test harness
+  still assume in-bounds array indexing.
+  Playwright specs have their own project in `tests/visual/` so browser probes get DOM
+  types without adding browser globals to the root project or the engine.
+- `pnpm lint` allows zero warnings. ESLint and the production module test share a 600-line
+  default and per-file limits in `tools/lint/moduleLimits.ts` (ADR-0052). This includes
+  comments and blank lines. The generated atlas is exempt from the length rule.
 - Worker built as a module worker via Vite (`worker.format: 'es'`); `protocol.ts` is the
   single shared contract.
 - **`__DEV_TOOLS__`** (defined in `vite.config.ts` from the vite command) gates anything that
@@ -633,7 +650,7 @@ a floor to prevent regression; raise it, never lower it to green a build. The UI
   scanned repository becomes its own chunk that only a reader who opens the atlas pays for.
   `pnpm architecture:check` re-scans and fails if the checked-in copy has drifted, and
   `tests/ui/atlas.test.ts` compares the scanned pipeline against the engine's live `TICK_ORDER`.
-- **CI order:** typecheck → lint → architecture map → coverage → a 200×120 random-policy batch
+- **CI order:** typecheck → lint → architecture map → production build → coverage → a 200×120 random-policy batch
   (no NaN, no price explosions). Node 24.
 
 ### 9.1 Commands

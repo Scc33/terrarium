@@ -63,7 +63,7 @@ function executeBatch<Run>(opts: BatchOptions, execute: (options: RunOptions) =>
       ticks: opts.ticks,
       country: country === 'baseline' ? undefined : country,
       policy: policyFor(opts.policy ?? 'passive'),
-      turbulence: opts.turbulence,
+      ...(opts.turbulence && { turbulence: opts.turbulence }),
     }))
   }
   return { runs, wallMs: performance.now() - start }

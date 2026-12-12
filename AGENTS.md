@@ -69,7 +69,9 @@ ui → observation → engine        (never the reverse; lint-enforced)
   claims. If a change breaks them, the change is wrong, not the test.
 - `pnpm coverage` enforces an 80% floor over the pure core. Raise it; never lower it to green a
   build.
-- CI gates every push on typecheck → lint → `architecture:check` → coverage → a 200×120
+- ESLint caps JS and TS files at 600 physical lines by default. See `tools/lint/moduleLimits.ts`
+  for individual limits and ADR-0052 for how to split a file.
+- CI gates every push on typecheck → lint → `architecture:check` → build → coverage → a 200×120
   random-policy batch.
 - Two TypeScripts on purpose (ADR-0009): `tsc` is TS 7 via `@typescript/native`; the package
   named `typescript` is the TS 6 API `typescript-eslint` needs. Don't "fix" the alias.
@@ -85,5 +87,5 @@ ui → observation → engine        (never the reverse; lint-enforced)
 | `pnpm ranges` | measure a surveyed century for dial faces |
 | `pnpm architecture:check` | the in-game atlas still describes this repository |
 
-The `tools/measure-*.ts` studies run as `pnpm <name>` scripts (`package.json`); the ADR that
+The `tools/studies/measure-*.ts` studies run as `pnpm <name>` scripts (`package.json`); the ADR that
 needed a measurement names its tool.

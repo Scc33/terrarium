@@ -75,7 +75,7 @@ describe('reading the household survey', () => {
     expect(release.revision).toBe(2)
     expect(release.quintiles[0].incomeReal).toBe(50)
     expect(householdShareRows(pub).map((row) => row.tick)).toEqual([0, 8])
-    expect(householdShareRows(pub)[1].values.lowest).toBe(0.1)
+    expect(householdShareRows(pub)[1].values['lowest']).toBe(0.1)
     expect(householdIncomeTraces(pub)[0].points.at(-1)?.value).toBe(50)
   })
 

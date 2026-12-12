@@ -71,14 +71,14 @@ export function LineChart({
         ]}
         // zero is the reading on a balance or a rate, so keep it on the face
         // even in a century that never crossed it
-        include={all.some((v) => v < 0) ? [0] : undefined}
+        include={all.some((v) => v < 0) ? [0] : []}
         pad={0.06}
         formatTick={qtrLabel}
         formatReading={(v) => v.toFixed(1)}
         summary={reading}
         emptyLabel={emptyLabel}
         hover
-        className={fill ? 'min-h-0 flex-1' : undefined}
+        className={fill ? 'min-h-0 flex-1' : ''}
       />
     </div>
   )

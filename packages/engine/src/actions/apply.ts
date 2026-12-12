@@ -18,29 +18,17 @@
  * then DOES still has to propagate through the economy on its own.
  */
 
-import { fileDispatch } from '../events/file'
-import type { EventId } from '../events/ids'
 import {
-  ASSET_PURCHASE_RATE_DIAL_SCALE,
-  ASSET_PURCHASE_RATE_MAX,
   BLOC_DEFIANCE,
   CAPACITY_BUILD_QTRS,
   CAPACITY_COST_PER_POINT,
   CAPACITY_INVESTMENT_MAX_GDP_SHARE,
   CAPACITY_MINISTRY_FULL_STRENGTH_GATE,
-  CAPITAL_REQUIREMENT_DIAL_SCALE,
-  CAPITAL_REQUIREMENT_MAX,
-  CAPITAL_REQUIREMENT_MIN,
   DIAL_STANCE,
-  DEBT_MATURITY_DIAL_SCALE,
-  FX_INTERVENTION_DIAL_SCALE,
-  FX_INTERVENTION_MAX,
   COALITION_FAVOR_GAIN,
   COALITION_FAVOR_SNUB,
   COALITION_SWING_GAIN,
   FRANCHISE_SUFFRAGE_STEP,
-  IMMIGRATION_LIMIT_DIAL_SCALE,
-  IMMIGRATION_LIMIT_MAX,
   LARGESSE_BUMP,
   LARGESSE_SWING_GAIN,
   PC_COST_CAMPAIGN,
@@ -53,27 +41,16 @@ import {
   PLATFORM_SWING,
   PLEDGE_QTRS,
   PLEDGE_VETO_MULT,
-  POLICY_RATE_DIAL_MAX,
-  POLICY_RATE_DIAL_SCALE,
   REFORM_STANCE,
   REFORM_STEP,
   REFORM_WINDOW_AT,
   REFORM_WINDOW_DISCOUNT,
   REFORM_WINDOW_VETO_RELIEF,
-  SPENDING_DIAL_MAX_GDP_SHARE,
-  SPENDING_DIAL_SCALE_GDP_SHARE,
   STATUTE_ENTRENCHMENT_QTRS,
   STATUTE_LEVELS,
   STATUTE_REPEAL_PREMIUM,
   STATUTE_STANCE,
-  SUBSIDY_DIAL_MAX_GDP_SHARE,
-  SUBSIDY_DIAL_SCALE_GDP_SHARE,
   SUPPRESSION_REPRESSION_STEP,
-  SURPLUS_PAYOUT_DIAL_SCALE,
-  TAX_RATE_CORPORATE_MAX,
-  TAX_RATE_FUEL_MAX,
-  TAX_RATE_INCOME_MAX,
-  TAX_RATE_TARIFF_MAX,
   VETO_COST_GAIN,
   type Stance,
 } from '../constants'
@@ -82,21 +59,17 @@ import { effectiveBlocPower } from '../pipeline/derive'
 import {
   BLOC_IDS,
   CAMPAIGN_WINDOW,
-  SECTOR_IDS,
   type BlocId,
   type InstitutionId,
   type PlatformId,
-  type SectorId,
   type SpendingProgramId,
   type StatuteId,
   type TrueState,
 } from '../state/schema'
-import {
-  createSpendingRule,
-  scaleSpendingRule,
-  spendingRuleTarget,
-} from '../state/spending'
+import { createSpendingRule, scaleSpendingRule, spendingRuleTarget } from '../state/spending'
 import type { Action, DialPath } from './types'
+import { DIALS } from './dials'
+import { REFORM_EVENTS, STATUTE_EVENTS, withDispatch } from './dispatch'
 
 export class IllegalActionError extends Error {}
 
@@ -158,133 +131,6 @@ function shiftFavor(state: TrueState, deltas: Partial<Record<BlocId, number>>): 
     blocs[id] = { ...blocs[id], favor: clamp(blocs[id].favor + d, -1, 1) }
   }
   return { ...state, institutions: { ...state.institutions, blocs } }
-}
-
-interface DialSpec {
-  get(s: TrueState): number
-  set(s: TrueState, v: number): TrueState
-  min: number
-  max(s: TrueState): number
-  /** denominator for the PC cost of a change */
-  scale(s: TrueState): number
-}
-
-const rate = (key: 'income' | 'corporate' | 'tariff' | 'fuel', max: number): DialSpec => ({
-  get: (s) => s.gov.dials.taxRates[key],
-  set: (s, v) => ({
-    ...s,
-    gov: { ...s.gov, dials: { ...s.gov.dials, taxRates: { ...s.gov.dials.taxRates, [key]: v } } },
-  }),
-  min: 0,
-  max: () => max,
-  scale: () => 1,
-})
-
-const spend = (key: 'transfers' | 'procurement' | 'investment' | 'research'): DialSpec => ({
-  get: (s) => s.gov.dials.spending[key],
-  set: (s, v) => ({
-    ...s,
-    gov: {
-      ...s.gov,
-      dials: { ...s.gov.dials, spending: { ...s.gov.dials.spending, [key]: v } },
-      // Legacy `setDial` spending actions remain valid save inputs. Their
-      // semantics are exactly the old semantics: vote a fixed cash amount.
-      spendingRules: {
-        ...s.gov.spendingRules,
-        [key]: { kind: 'fixed', amount: v, votedAt: s.meta.tick },
-      },
-    },
-  }),
-  min: 0,
-  // you can announce a UBI your tax base can't support — the game never says no
-  max: (s) => s.flows.nominalGdp * SPENDING_DIAL_MAX_GDP_SHARE,
-  scale: (s) => SPENDING_DIAL_SCALE_GDP_SHARE * s.flows.nominalGdp,
-})
-
-const subsidy = (sid: SectorId): DialSpec => ({
-  get: (s) => s.gov.dials.subsidies[sid] ?? 0,
-  set: (s, v) => ({
-    ...s,
-    gov: { ...s.gov, dials: { ...s.gov.dials, subsidies: { ...s.gov.dials.subsidies, [sid]: v } } },
-  }),
-  min: 0,
-  max: (s) => SUBSIDY_DIAL_MAX_GDP_SHARE * s.flows.nominalGdp,
-  scale: (s) => SUBSIDY_DIAL_SCALE_GDP_SHARE * s.flows.nominalGdp,
-})
-
-const DIALS: Record<DialPath, DialSpec> = {
-  debtMaturity: {
-    get: (s) => s.gov.dials.debtMaturity,
-    set: (s, v) => ({ ...s, gov: { ...s.gov, dials: { ...s.gov.dials, debtMaturity: v } } }),
-    min: 0,
-    max: () => 1,
-    scale: () => DEBT_MATURITY_DIAL_SCALE,
-  },
-  'taxRates.income': rate('income', TAX_RATE_INCOME_MAX),
-  'taxRates.corporate': rate('corporate', TAX_RATE_CORPORATE_MAX),
-  'taxRates.tariff': rate('tariff', TAX_RATE_TARIFF_MAX),
-  'taxRates.fuel': rate('fuel', TAX_RATE_FUEL_MAX),
-  'spending.transfers': spend('transfers'),
-  'spending.procurement': spend('procurement'),
-  'spending.investment': spend('investment'),
-  'spending.research': spend('research'),
-  immigrationLimit: {
-    get: (s) => s.gov.dials.immigrationLimit,
-    set: (s, v) => ({
-      ...s,
-      gov: { ...s.gov, dials: { ...s.gov.dials, immigrationLimit: v } },
-    }),
-    min: 0,
-    max: () => IMMIGRATION_LIMIT_MAX,
-    scale: () => IMMIGRATION_LIMIT_DIAL_SCALE,
-  },
-  policyRate: {
-    get: (s) => s.gov.dials.policyRate,
-    set: (s, v) => ({ ...s, gov: { ...s.gov, dials: { ...s.gov.dials, policyRate: v } } }),
-    min: 0,
-    max: () => POLICY_RATE_DIAL_MAX,
-    scale: () => POLICY_RATE_DIAL_SCALE,
-  },
-  assetPurchaseRate: {
-    get: (s) => s.gov.dials.assetPurchaseRate,
-    set: (s, v) => ({
-      ...s,
-      gov: { ...s.gov, dials: { ...s.gov.dials, assetPurchaseRate: v } },
-    }),
-    min: 0,
-    max: () => ASSET_PURCHASE_RATE_MAX,
-    scale: () => ASSET_PURCHASE_RATE_DIAL_SCALE,
-  },
-  fxIntervention: {
-    get: (s) => s.gov.dials.fxIntervention,
-    set: (s, v) => ({ ...s, gov: { ...s.gov, dials: { ...s.gov.dials, fxIntervention: v } } }),
-    // The only signed dial on the desk, and the sign is the lever: buy the
-    // currency down, or sell reserves to hold it up.
-    min: -FX_INTERVENTION_MAX,
-    max: () => FX_INTERVENTION_MAX,
-    scale: () => FX_INTERVENTION_DIAL_SCALE,
-  },
-  surplusPayout: {
-    get: (s) => s.gov.dials.surplusPayout,
-    set: (s, v) => ({ ...s, gov: { ...s.gov, dials: { ...s.gov.dials, surplusPayout: v } } }),
-    min: 0,
-    max: () => 1,
-    scale: () => SURPLUS_PAYOUT_DIAL_SCALE,
-  },
-  capitalRequirement: {
-    get: (s) => s.gov.dials.capitalRequirement,
-    set: (s, v) => ({
-      ...s,
-      gov: { ...s.gov, dials: { ...s.gov.dials, capitalRequirement: v } },
-    }),
-    min: CAPITAL_REQUIREMENT_MIN,
-    max: () => CAPITAL_REQUIREMENT_MAX,
-    scale: () => CAPITAL_REQUIREMENT_DIAL_SCALE,
-  },
-  ...(Object.fromEntries(SECTOR_IDS.map((sid) => [`subsidies.${sid}`, subsidy(sid)])) as Record<
-    `subsidies.${SectorId}`,
-    DialSpec
-  >),
 }
 
 /** Charge the cabinet for an order. `politicalCostOfAction` remains the only
@@ -426,60 +272,6 @@ function checkCampaign(state: TrueState, action: Extract<Action, { kind: 'campai
 
 /** Quote one order using the same validation and cost formula as application.
  * The worker exposes this cost to the cabinet UI without exposing true state. */
-/**
- * The government's own record, in the paper.
- *
- * Only the two DISCRETE acts qualify — a reform and a statute are single,
- * dated, arguable decisions, and a newspaper would have led on either. Dial
- * moves deliberately do not: a government that nudges the policy rate every
- * quarter for eighty years would bury the wire under its own paperwork, and
- * the minute book (`ui/src/policyRecord.ts`) already files exactly that,
- * against exactly those dials, with the diffing rules that make it honest.
- *
- * This runs inside `applyAction`, before any pipeline step has — which is
- * fine, because `fileDispatch` reads only the tick, the seed and the press.
- * It draws on `obs:news:*`, so no economic substream is touched and an act
- * that files a dispatch is otherwise identical to one that does not.
- */
-function withDispatch(state: TrueState, event: EventId): TrueState {
-  return {
-    ...state,
-    stats: { ...state.stats, news: [...state.stats.news, fileDispatch(state, event)] },
-  }
-}
-
-/** Which event a reform raises, by institution and direction. A total
- * `Record` over `InstitutionId`, so a sixth institution fails the build until
- * the paper knows what to call widening it and narrowing it. */
-const REFORM_EVENTS: Record<InstitutionId, { up: EventId; down: EventId }> = {
-  suffrage: { up: 'reform_suffrage_up', down: 'reform_suffrage_down' },
-  press: { up: 'reform_press_up', down: 'reform_press_down' },
-  labor_rights: { up: 'reform_labor_rights_up', down: 'reform_labor_rights_down' },
-  courts: { up: 'reform_courts_up', down: 'reform_courts_down' },
-  repression: { up: 'reform_repression_up', down: 'reform_repression_down' },
-}
-
-/** And which a statute raises, climbing or descending its ladder. Total over
- * `StatuteId` for the same reason. */
-const STATUTE_EVENTS: Record<StatuteId, { enacted: EventId; repealed: EventId }> = {
-  minimum_wage: {
-    enacted: 'statute_minimum_wage_enacted',
-    repealed: 'statute_minimum_wage_repealed',
-  },
-  compulsory_schooling: {
-    enacted: 'statute_compulsory_schooling_enacted',
-    repealed: 'statute_compulsory_schooling_repealed',
-  },
-  competition: {
-    enacted: 'statute_competition_enacted',
-    repealed: 'statute_competition_repealed',
-  },
-  emissions_standard: {
-    enacted: 'statute_emissions_standard_enacted',
-    repealed: 'statute_emissions_standard_repealed',
-  },
-}
-
 export function politicalCostOfAction(state: TrueState, action: Action): number {
   if (!state.politics.inPower) {
     throw new IllegalActionError('you have been deposed; the dials are no longer yours')

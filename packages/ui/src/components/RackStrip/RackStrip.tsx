@@ -27,12 +27,12 @@ import { Tooltip } from '../ui'
 interface RackStripProps {
   indicator: IndicatorId
   access: InstrumentAccess
-  series?: IndicatorSeries
+  series?: IndicatorSeries | undefined
   presentation?: InstrumentPresentation
   now: number
   pinned: boolean
   /** one-based position on the watch board */
-  slot?: number
+  slot?: number | undefined
   onPin: () => void
 }
 

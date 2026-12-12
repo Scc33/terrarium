@@ -16,6 +16,7 @@ import {
   TURBULENCE_IDS,
   createCountryParams,
   createSave,
+  type SaveFile,
   init,
 } from '@terrarium/engine'
 import {
@@ -40,7 +41,7 @@ describe('looksLikeSave', () => {
   })
 
   it('accepts a save written before `mode` existed', () => {
-    const preV21 = createSave(createCountryParams('meridia', 's'), 's', [], 12)
+    const preV21: SaveFile = createSave(createCountryParams('meridia', 's'), 's', [], 12)
     delete preV21.mode
     expect(looksLikeSave(preV21)).toBe(true)
   })
@@ -85,7 +86,7 @@ describe('the appointment a save carries', () => {
   })
 
   it('accepts a save that omits it, because that is what 1946 looks like', () => {
-    const preV28 = createSave(createCountryParams('meridia', 'a'), 'a', [], 40)
+    const preV28: SaveFile = createSave(createCountryParams('meridia', 'a'), 'a', [], 40)
     delete preV28.appointedAt
     expect(looksLikeSave(preV28)).toBe(true)
   })
@@ -112,7 +113,7 @@ describe('the world a save carries (ADR-0046)', () => {
 
   it('accepts every world, and a save from before the dial existed', () => {
     for (const id of TURBULENCE_IDS) expect(looksLikeSave(withWorld(id)), id).toBe(true)
-    const preV48 = createSave(createCountryParams('meridia', 'a'), 'a', [], 40)
+    const preV48: SaveFile = createSave(createCountryParams('meridia', 'a'), 'a', [], 40)
     delete preV48.turbulence
     expect(looksLikeSave(preV48)).toBe(true)
   })
@@ -127,7 +128,8 @@ describe('the world a save carries (ADR-0046)', () => {
 })
 
 describe('the replay window a save asks for', () => {
-  const at = (tick: number, appointedAt?: number) => replayWindow({ tick, appointedAt })
+  const at = (tick: number, appointedAt?: number) =>
+    replayWindow(appointedAt === undefined ? { tick } : { tick, appointedAt })
 
   it('is the whole run for an ordinary save, whenever its government arrived', () => {
     expect(at(40)).toMatchObject({ until: 40, appointedAt: 0, conflict: null })

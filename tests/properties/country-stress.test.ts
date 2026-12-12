@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { COUNTRY_CATALOG } from '@terrarium/engine'
-import { randomPolicy } from '../../packages/runner/src/batch'
-import { runBatch } from '../../packages/runner/src/batch'
+import { randomPolicy, runBatch } from '../../packages/runner/src/batch'
 import { runOne } from '../../packages/runner/src/run'
 
 describe('the full country matrix', () => {

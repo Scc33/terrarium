@@ -37,7 +37,7 @@ counterparty entries and does not depend on choosing a production-rationing mode
 pnpm investment-delivery -- --runs 12 --ticks 400 > delivery.json
 ```
 
-`tools/measure-investment-delivery.ts` records the source commit, dirty marker, schema and
+`tools/studies/measure-investment-delivery.ts` records the source commit, dirty marker, schema and
 runtime before simulating. It exports raw per-path tallies and pooled country/arm summaries.
 `--country meridia` and `--arm works-gdp-50` select narrower runs. This is runner-only
 true-state research; no diagnostic is published to the player.

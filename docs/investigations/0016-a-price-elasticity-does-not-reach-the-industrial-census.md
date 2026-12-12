@@ -13,7 +13,7 @@ person can re-run this in one line rather than rebuilding it.
 **Measured at:** `96480e8` on 2026-08-23. Meridia, capacity-building government, protected tenure
 and unlimited capital so what is measured is the channel and not the bill. 8 paired seeds × 400
 quarters. The subsidy is 5% of GDP **re-indexed annually** (a dial set once is worth almost
-nothing by 2006 — see `tools/measure-composition.ts`).
+nothing by 2006 — see `tools/studies/measure-composition.ts`).
 
 ## Result 1 — the elasticity does what it promises, and the economy does not follow
 

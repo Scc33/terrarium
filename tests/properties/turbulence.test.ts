@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createSave,
+  type SaveFile,
   droughtOdds,
   hashState,
   init,
@@ -115,7 +116,7 @@ describe('the setting is a replay input', () => {
   })
 
   it('a save written before the dial existed reloads in the ordinary world', () => {
-    const save = createSave(standardCountry, 'turbulence-legacy', [], 20)
+    const save: SaveFile = createSave(standardCountry, 'turbulence-legacy', [], 20)
     delete save.turbulence
     expect(hashState(replay(save))).toBe(hashState(play(init(standardCountry, 'turbulence-legacy'), 20)))
   })

@@ -46,15 +46,15 @@ export function shapeSeries(series: IndicatorSeries, windowQtrs: number, now: nu
         lag: p.publishedAt - p.forQtr,
         revisionDelta: 0,
         visiblyRevised: false,
-        levels: p.levels,
-        components: p.components,
+        ...(p.levels && { levels: p.levels }),
+        ...(p.components && { components: p.components }),
       })
     } else if (p.revision > cur.revision) {
       cur.value = p.value
       cur.errorBand = p.errorBand
       cur.revision = p.revision
-      cur.levels = p.levels ?? cur.levels
-      cur.components = p.components ?? cur.components
+      if (p.levels) cur.levels = p.levels
+      if (p.components) cur.components = p.components
       cur.revisionDelta = p.value - cur.firstPrint
       cur.visiblyRevised = Math.abs(cur.revisionDelta) > cur.firstBand * 0.5
     }
@@ -109,8 +109,8 @@ export function rollingAverage(
       lag: latest.lag,
       revisionDelta,
       visiblyRevised: Math.abs(revisionDelta) > firstBand * 0.5,
-      levels: latest.levels,
-      components: latest.components,
+      ...(latest.levels && { levels: latest.levels }),
+      ...(latest.components && { components: latest.components }),
     })
   }
 

@@ -64,3 +64,4 @@ the old one and update the Status line of both.
 | [0049](0049-trade-follows-markets-not-capacity.md) | Trade follows markets, not capacity: exports sell from a foothold the world grows, imports follow absorption | Accepted |
 | [0050](0050-a-persistent-imbalance-stays-priced.md) | A persistent imbalance stays priced: the balance norm leaks back toward the inherited balance | Accepted; amends 0034 |
 | [0051](0051-wealth-is-a-consolidated-balance-sheet.md) | Wealth is a consolidated balance sheet | Accepted |
+| [0052](0052-source-file-limits.md) | Source file limits apply in the editor and CI | Accepted |

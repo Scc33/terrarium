@@ -283,8 +283,7 @@ export function readFinance(pub: PublishedState): FinanceReading {
   const trail = fragilityTrail(pub)
   const position = trail.length > 0 ? trail[trail.length - 1] : null
   const episodes = crisisEpisodes(pub.news)
-  const open = episodes[episodes.length - 1]
-  const inCrisis = Boolean(open && open.to === null)
+  const inCrisis = episodes.at(-1)?.to === null
 
   const last = (id: IndicatorId): number | null => {
     const points = readSeries(pub, id)

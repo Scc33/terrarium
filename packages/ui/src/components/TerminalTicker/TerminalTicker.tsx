@@ -133,7 +133,7 @@ export function TerminalTicker({
 }: {
   indicator: IndicatorId
   series: IndicatorSeries
-  presentation?: InstrumentPresentation
+  presentation?: InstrumentPresentation | undefined
   now: number
   /** the first quarter of the player's term — the TERM view's origin (ADR-0021) */
   appointedAt: number

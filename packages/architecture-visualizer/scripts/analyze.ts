@@ -169,7 +169,7 @@ function scanImportSpecifiers(sourceFile: ts.SourceFile): Array<{ specifier: str
     if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
       imports.push({
         specifier: statement.moduleSpecifier.text,
-        typeOnly: statement.importClause?.isTypeOnly ?? false,
+        typeOnly: statement.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword,
       })
     }
     if (ts.isExportDeclaration(statement) && statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)) {

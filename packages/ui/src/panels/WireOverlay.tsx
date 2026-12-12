@@ -257,7 +257,7 @@ function Archive({ pub }: { pub: PublishedState }) {
   const [query, setQuery] = useState('')
   const counts = useMemo(() => deskCounts(pub.news), [pub.news])
   const items = useMemo(
-    () => archive(pub.news, { desks: desk === 'all' ? undefined : [desk], query }),
+    () => archive(pub.news, desk === 'all' ? { query } : { desks: [desk], query }),
     [pub.news, desk, query],
   )
 

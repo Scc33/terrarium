@@ -3,15 +3,15 @@ import type { ArchitectureSnapshot } from '../model'
 // Generated from the repository by scripts/generate.ts. Do not edit by hand.
 export const architecture = {
   "version": 1,
-  "revision": "ce5f945",
+  "revision": "e92c69f",
   "repoRoot": "../..",
   "packages": [
     {
       "id": "engine",
       "name": "@terrarium/engine",
       "description": "Pure deterministic simulation, action legality, state, and the ordered quarterly tick.",
-      "moduleCount": 62,
-      "lines": 17630
+      "moduleCount": 67,
+      "lines": 17660
     },
     {
       "id": "fixtures",
@@ -25,7 +25,7 @@ export const architecture = {
       "name": "@terrarium/observation",
       "description": "Presentation-only projection from engine prints to the player-visible contract.",
       "moduleCount": 5,
-      "lines": 1209
+      "lines": 1210
     },
     {
       "id": "runner",
@@ -38,8 +38,8 @@ export const architecture = {
       "id": "ui",
       "name": "@terrarium/ui",
       "description": "War-room interface; the worker is its only engine host and components consume published state.",
-      "moduleCount": 129,
-      "lines": 21077
+      "moduleCount": 131,
+      "lines": 21094
     }
   ],
   "modules": [
@@ -49,44 +49,44 @@ export const architecture = {
       "packageId": "engine",
       "category": "Actions",
       "summary": "Action application. Validates legality (dial bounds, PC affordability) and rejects loudly — an illegal action in a replay means a bug or a version mismatch, never a silent skip (§5).",
-      "lines": 762,
+      "lines": 554,
       "exports": [
         {
           "name": "IllegalActionError",
           "kind": "class",
           "path": "packages/engine/src/actions/apply.ts",
-          "line": 101
+          "line": 74
         },
         {
           "name": "reformWindowOpen",
           "kind": "function",
           "path": "packages/engine/src/actions/apply.ts",
-          "line": 105
+          "line": 78
         },
         {
           "name": "vetoMultiplier",
           "kind": "function",
           "path": "packages/engine/src/actions/apply.ts",
-          "line": 123
+          "line": 96
         },
         {
           "name": "politicalCostOfAction",
           "kind": "function",
           "path": "packages/engine/src/actions/apply.ts",
-          "line": 483
+          "line": 275
         },
         {
           "name": "applyAction",
           "kind": "function",
           "path": "packages/engine/src/actions/apply.ts",
-          "line": 580
+          "line": 372
         }
       ],
       "imports": [
+        "packages/engine/src/actions/dials.ts",
+        "packages/engine/src/actions/dispatch.ts",
         "packages/engine/src/actions/types.ts",
         "packages/engine/src/constants.ts",
-        "packages/engine/src/events/file.ts",
-        "packages/engine/src/events/ids.ts",
         "packages/engine/src/math.ts",
         "packages/engine/src/pipeline/derive.ts",
         "packages/engine/src/state/schema.ts",
@@ -97,6 +97,70 @@ export const architecture = {
         "packages/engine/src/interregnum.ts"
       ],
       "path": "packages/engine/src/actions/apply.ts",
+      "line": 1
+    },
+    {
+      "id": "packages/engine/src/actions/dials.ts",
+      "label": "dials",
+      "packageId": "engine",
+      "category": "Actions",
+      "summary": "Bounds, scales and immutable updates shared by quotes and enacted orders.",
+      "lines": 154,
+      "exports": [
+        {
+          "name": "DIALS",
+          "kind": "constant",
+          "path": "packages/engine/src/actions/dials.ts",
+          "line": 80
+        }
+      ],
+      "imports": [
+        "packages/engine/src/actions/types.ts",
+        "packages/engine/src/constants.ts",
+        "packages/engine/src/state/schema.ts"
+      ],
+      "importedBy": [
+        "packages/engine/src/actions/apply.ts"
+      ],
+      "path": "packages/engine/src/actions/dials.ts",
+      "line": 1
+    },
+    {
+      "id": "packages/engine/src/actions/dispatch.ts",
+      "label": "dispatch",
+      "packageId": "engine",
+      "category": "Actions",
+      "summary": "",
+      "lines": 58,
+      "exports": [
+        {
+          "name": "withDispatch",
+          "kind": "function",
+          "path": "packages/engine/src/actions/dispatch.ts",
+          "line": 20
+        },
+        {
+          "name": "REFORM_EVENTS",
+          "kind": "constant",
+          "path": "packages/engine/src/actions/dispatch.ts",
+          "line": 30
+        },
+        {
+          "name": "STATUTE_EVENTS",
+          "kind": "constant",
+          "path": "packages/engine/src/actions/dispatch.ts",
+          "line": 40
+        }
+      ],
+      "imports": [
+        "packages/engine/src/events/file.ts",
+        "packages/engine/src/events/ids.ts",
+        "packages/engine/src/state/schema.ts"
+      ],
+      "importedBy": [
+        "packages/engine/src/actions/apply.ts"
+      ],
+      "path": "packages/engine/src/actions/dispatch.ts",
       "line": 1
     },
     {
@@ -137,6 +201,7 @@ export const architecture = {
       ],
       "importedBy": [
         "packages/engine/src/actions/apply.ts",
+        "packages/engine/src/actions/dials.ts",
         "packages/engine/src/constants.ts",
         "packages/engine/src/index.ts",
         "packages/engine/src/interregnum.ts"
@@ -3305,6 +3370,7 @@ export const architecture = {
       ],
       "importedBy": [
         "packages/engine/src/actions/apply.ts",
+        "packages/engine/src/actions/dials.ts",
         "packages/engine/src/countries.ts",
         "packages/engine/src/events/conditions.ts",
         "packages/engine/src/events/file.ts",
@@ -3318,6 +3384,8 @@ export const architecture = {
         "packages/engine/src/pipeline/cohorts.ts",
         "packages/engine/src/pipeline/demography.ts",
         "packages/engine/src/pipeline/derive.ts",
+        "packages/engine/src/pipeline/derived/governance.ts",
+        "packages/engine/src/pipeline/derived/households.ts",
         "packages/engine/src/pipeline/environment.ts",
         "packages/engine/src/pipeline/finance.ts",
         "packages/engine/src/pipeline/fiscal.ts",
@@ -3346,6 +3414,7 @@ export const architecture = {
         "packages/engine/src/rng/rng.ts",
         "packages/engine/src/state/finance.ts",
         "packages/engine/src/state/init.ts",
+        "packages/engine/src/state/openingDemography.ts",
         "packages/engine/src/state/openingFlows.ts",
         "packages/engine/src/state/validate.ts"
       ],
@@ -3358,7 +3427,7 @@ export const architecture = {
       "packageId": "engine",
       "category": "Engine core",
       "summary": "Replayable country scenarios.",
-      "lines": 567,
+      "lines": 566,
       "exports": [
         {
           "name": "CURATED_COUNTRY_IDS",
@@ -3448,37 +3517,37 @@ export const architecture = {
           "name": "generateCountryParams",
           "kind": "function",
           "path": "packages/engine/src/countries.ts",
-          "line": 409
+          "line": 408
         },
         {
           "name": "materializeStructure",
           "kind": "function",
           "path": "packages/engine/src/countries.ts",
-          "line": 463
+          "line": 462
         },
         {
           "name": "createCountryParams",
           "kind": "function",
           "path": "packages/engine/src/countries.ts",
-          "line": 485
+          "line": 484
         },
         {
           "name": "countryProfile",
           "kind": "function",
           "path": "packages/engine/src/countries.ts",
-          "line": 491
+          "line": 490
         },
         {
           "name": "InvalidCountryError",
           "kind": "class",
           "path": "packages/engine/src/countries.ts",
-          "line": 495
+          "line": 494
         },
         {
           "name": "validateCountryParams",
           "kind": "function",
           "path": "packages/engine/src/countries.ts",
-          "line": 503
+          "line": 502
         }
       ],
       "imports": [
@@ -3791,7 +3860,7 @@ export const architecture = {
         "packages/engine/src/state/schema.ts"
       ],
       "importedBy": [
-        "packages/engine/src/actions/apply.ts",
+        "packages/engine/src/actions/dispatch.ts",
         "packages/engine/src/events/conditions.ts",
         "packages/engine/src/events/index.ts",
         "packages/engine/src/index.ts",
@@ -3859,7 +3928,7 @@ export const architecture = {
       ],
       "imports": [],
       "importedBy": [
-        "packages/engine/src/actions/apply.ts",
+        "packages/engine/src/actions/dispatch.ts",
         "packages/engine/src/events/catalogue.ts",
         "packages/engine/src/events/conditions.ts",
         "packages/engine/src/events/eras.ts",
@@ -4167,6 +4236,7 @@ export const architecture = {
         "packages/ui/src/labour.ts",
         "packages/ui/src/levers.ts",
         "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/maturity.ts",
         "packages/ui/src/monetaryStance.ts",
         "packages/ui/src/newspaper.ts",
@@ -4303,7 +4373,8 @@ export const architecture = {
         "packages/engine/src/humanDevelopment.ts",
         "packages/engine/src/pipeline/cohorts.ts",
         "packages/engine/src/pipeline/demography.ts",
-        "packages/engine/src/pipeline/derive.ts",
+        "packages/engine/src/pipeline/derived/governance.ts",
+        "packages/engine/src/pipeline/derived/households.ts",
         "packages/engine/src/pipeline/finance.ts",
         "packages/engine/src/pipeline/fiscal.ts",
         "packages/engine/src/pipeline/foreignInvestment.ts",
@@ -4537,7 +4608,7 @@ export const architecture = {
       "importedBy": [
         "packages/engine/src/index.ts",
         "packages/engine/src/pipeline/pipeline.ts",
-        "packages/engine/src/state/init.ts"
+        "packages/engine/src/state/openingDemography.ts"
       ],
       "path": "packages/engine/src/pipeline/demography.ts",
       "line": 1
@@ -4548,300 +4619,97 @@ export const architecture = {
       "packageId": "engine",
       "category": "Pipeline",
       "summary": "Shared derived quantities used by several steps. Pure reads, no mutation.",
-      "lines": 1098,
+      "lines": 340,
       "exports": [
         {
           "name": "periodLifeExpectancy",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 75
+          "line": 40
         },
         {
           "name": "lifeExpectancyAtBirth",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 107
-        },
-        {
-          "name": "financierAnger",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 115
+          "line": 72
         },
         {
           "name": "potentialOutput",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 122
+          "line": 78
         },
         {
           "name": "sectorValueAdded",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 141
+          "line": 97
         },
         {
           "name": "technologyAttainment",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 158
+          "line": 114
         },
         {
           "name": "laborForOutput",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 177
-        },
-        {
-          "name": "effectivePrice",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 183
+          "line": 133
         },
         {
           "name": "schoolingWithdrawal",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 203
+          "line": 153
         },
         {
           "name": "laborForce",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 216
+          "line": 166
         },
         {
           "name": "totalLaborForce",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 228
+          "line": 178
         },
         {
           "name": "staffing",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 275
+          "line": 225
         },
         {
           "name": "skillTightness",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 303
-        },
-        {
-          "name": "approvalIndex",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 321
-        },
-        {
-          "name": "meanLogConsumption",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 338
-        },
-        {
-          "name": "realConsumptionPerCapita",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 354
-        },
-        {
-          "name": "householdSavingRate",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 367
-        },
-        {
-          "name": "livingStandard",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 400
-        },
-        {
-          "name": "HouseholdIncomeGroup",
-          "kind": "interface",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 405
-        },
-        {
-          "name": "HouseholdIncomeDistribution",
-          "kind": "interface",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 413
-        },
-        {
-          "name": "householdIncomeGroups",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 447
-        },
-        {
-          "name": "householdIncomeDistribution",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 477
-        },
-        {
-          "name": "giniIndex",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 553
-        },
-        {
-          "name": "realIncomePerHead",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 583
+          "line": 253
         },
         {
           "name": "exchangeRateParity",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 622
+          "line": 303
         },
         {
           "name": "realExchangeRate",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 635
+          "line": 316
         },
         {
           "name": "termsOfTrade",
           "kind": "function",
           "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 644
-        },
-        {
-          "name": "enfranchisementIndex",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 666
-        },
-        {
-          "name": "discontentIndex",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 688
-        },
-        {
-          "name": "urbanShare",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 704
-        },
-        {
-          "name": "residence",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 732
-        },
-        {
-          "name": "statePower",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 743
-        },
-        {
-          "name": "corridorOffset",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 755
-        },
-        {
-          "name": "corridorStrain",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 761
-        },
-        {
-          "name": "inCorridor",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 769
-        },
-        {
-          "name": "effectiveBlocPower",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 777
-        },
-        {
-          "name": "eliteHostility",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 785
-        },
-        {
-          "name": "eliteCapture",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 816
-        },
-        {
-          "name": "creativeDestruction",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 829
-        },
-        {
-          "name": "statutesInForce",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 841
-        },
-        {
-          "name": "statuteCompliance",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 865
-        },
-        {
-          "name": "statuteForce",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 906
-        },
-        {
-          "name": "minimumWageFloor",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 941
-        },
-        {
-          "name": "householdBasket",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 994
-        },
-        {
-          "name": "farmGateShare",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 1040
-        },
-        {
-          "name": "effectiveConsumptionWeights",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 1053
-        },
-        {
-          "name": "householdFoodPrice",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 1073
-        },
-        {
-          "name": "cohortCpi",
-          "kind": "function",
-          "path": "packages/engine/src/pipeline/derive.ts",
-          "line": 1092
+          "line": 325
         }
       ],
       "imports": [
         "packages/engine/src/constants.ts",
-        "packages/engine/src/math.ts",
+        "packages/engine/src/pipeline/derived/governance.ts",
+        "packages/engine/src/pipeline/derived/households.ts",
         "packages/engine/src/pipeline/staffing.ts",
         "packages/engine/src/state/schema.ts"
       ],
@@ -4869,6 +4737,250 @@ export const architecture = {
         "packages/engine/src/state/validate.ts"
       ],
       "path": "packages/engine/src/pipeline/derive.ts",
+      "line": 1
+    },
+    {
+      "id": "packages/engine/src/pipeline/derived/governance.ts",
+      "label": "governance",
+      "packageId": "engine",
+      "category": "Pipeline",
+      "summary": "Representation, bloc power and how far the statute book takes effect.",
+      "lines": 353,
+      "exports": [
+        {
+          "name": "financierAnger",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 37
+        },
+        {
+          "name": "approvalIndex",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 46
+        },
+        {
+          "name": "enfranchisementIndex",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 66
+        },
+        {
+          "name": "discontentIndex",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 88
+        },
+        {
+          "name": "urbanShare",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 104
+        },
+        {
+          "name": "residence",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 132
+        },
+        {
+          "name": "statePower",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 143
+        },
+        {
+          "name": "corridorOffset",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 155
+        },
+        {
+          "name": "corridorStrain",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 161
+        },
+        {
+          "name": "inCorridor",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 169
+        },
+        {
+          "name": "effectiveBlocPower",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 177
+        },
+        {
+          "name": "eliteHostility",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 185
+        },
+        {
+          "name": "eliteCapture",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 216
+        },
+        {
+          "name": "creativeDestruction",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 229
+        },
+        {
+          "name": "statutesInForce",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 241
+        },
+        {
+          "name": "statuteCompliance",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 265
+        },
+        {
+          "name": "statuteForce",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 306
+        },
+        {
+          "name": "minimumWageFloor",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/governance.ts",
+          "line": 341
+        }
+      ],
+      "imports": [
+        "packages/engine/src/constants.ts",
+        "packages/engine/src/math.ts",
+        "packages/engine/src/state/schema.ts"
+      ],
+      "importedBy": [
+        "packages/engine/src/pipeline/derive.ts"
+      ],
+      "path": "packages/engine/src/pipeline/derived/governance.ts",
+      "line": 1
+    },
+    {
+      "id": "packages/engine/src/pipeline/derived/households.ts",
+      "label": "households",
+      "packageId": "engine",
+      "category": "Pipeline",
+      "summary": "Consumption baskets, purchasing power and the household income distribution.",
+      "lines": 429,
+      "exports": [
+        {
+          "name": "effectivePrice",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 27
+        },
+        {
+          "name": "meanLogConsumption",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 35
+        },
+        {
+          "name": "realConsumptionPerCapita",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 51
+        },
+        {
+          "name": "householdSavingRate",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 64
+        },
+        {
+          "name": "livingStandard",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 97
+        },
+        {
+          "name": "HouseholdIncomeGroup",
+          "kind": "interface",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 102
+        },
+        {
+          "name": "HouseholdIncomeDistribution",
+          "kind": "interface",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 110
+        },
+        {
+          "name": "householdIncomeGroups",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 144
+        },
+        {
+          "name": "householdIncomeDistribution",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 174
+        },
+        {
+          "name": "giniIndex",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 250
+        },
+        {
+          "name": "realIncomePerHead",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 280
+        },
+        {
+          "name": "householdBasket",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 325
+        },
+        {
+          "name": "farmGateShare",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 371
+        },
+        {
+          "name": "effectiveConsumptionWeights",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 384
+        },
+        {
+          "name": "householdFoodPrice",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 404
+        },
+        {
+          "name": "cohortCpi",
+          "kind": "function",
+          "path": "packages/engine/src/pipeline/derived/households.ts",
+          "line": 423
+        }
+      ],
+      "imports": [
+        "packages/engine/src/constants.ts",
+        "packages/engine/src/math.ts",
+        "packages/engine/src/state/schema.ts"
+      ],
+      "importedBy": [
+        "packages/engine/src/pipeline/derive.ts"
+      ],
+      "path": "packages/engine/src/pipeline/derived/households.ts",
       "line": 1
     },
     {
@@ -6266,19 +6378,13 @@ export const architecture = {
       "packageId": "engine",
       "category": "State",
       "summary": "Country generation. A country is a parameter vector (ADR-0011); init() calibrates a TrueState from it so the economy starts near equilibrium — tfp is solved from target outputs rather than guessed, so tick 1 doesn't open with a shock.",
-      "lines": 641,
+      "lines": 565,
       "exports": [
-        {
-          "name": "synthPyramid",
-          "kind": "function",
-          "path": "packages/engine/src/state/init.ts",
-          "line": 126
-        },
         {
           "name": "init",
           "kind": "function",
           "path": "packages/engine/src/state/init.ts",
-          "line": 201
+          "line": 125
         }
       ],
       "imports": [
@@ -6287,13 +6393,13 @@ export const architecture = {
         "packages/engine/src/math.ts",
         "packages/engine/src/pipeline/bondOwnership.ts",
         "packages/engine/src/pipeline/bonds.ts",
-        "packages/engine/src/pipeline/demography.ts",
         "packages/engine/src/pipeline/derive.ts",
         "packages/engine/src/pipeline/environment.ts",
         "packages/engine/src/pipeline/institutions.ts",
         "packages/engine/src/pipeline/production.ts",
         "packages/engine/src/rng/rng.ts",
         "packages/engine/src/state/finance.ts",
+        "packages/engine/src/state/openingDemography.ts",
         "packages/engine/src/state/openingFlows.ts",
         "packages/engine/src/state/schema.ts"
       ],
@@ -6357,6 +6463,38 @@ export const architecture = {
         "packages/engine/src/state/schema.ts"
       ],
       "path": "packages/engine/src/state/labour.ts",
+      "line": 1
+    },
+    {
+      "id": "packages/engine/src/state/openingDemography.ts",
+      "label": "openingDemography",
+      "packageId": "engine",
+      "category": "State",
+      "summary": "",
+      "lines": 79,
+      "exports": [
+        {
+          "name": "synthPyramid",
+          "kind": "function",
+          "path": "packages/engine/src/state/openingDemography.ts",
+          "line": 28
+        },
+        {
+          "name": "initialDemography",
+          "kind": "function",
+          "path": "packages/engine/src/state/openingDemography.ts",
+          "line": 42
+        }
+      ],
+      "imports": [
+        "packages/engine/src/constants.ts",
+        "packages/engine/src/pipeline/demography.ts",
+        "packages/engine/src/state/schema.ts"
+      ],
+      "importedBy": [
+        "packages/engine/src/state/init.ts"
+      ],
+      "path": "packages/engine/src/state/openingDemography.ts",
       "line": 1
     },
     {
@@ -6995,6 +7133,8 @@ export const architecture = {
       ],
       "importedBy": [
         "packages/engine/src/actions/apply.ts",
+        "packages/engine/src/actions/dials.ts",
+        "packages/engine/src/actions/dispatch.ts",
         "packages/engine/src/actions/types.ts",
         "packages/engine/src/constants.ts",
         "packages/engine/src/constants.ts",
@@ -7014,6 +7154,8 @@ export const architecture = {
         "packages/engine/src/pipeline/cohorts.ts",
         "packages/engine/src/pipeline/demography.ts",
         "packages/engine/src/pipeline/derive.ts",
+        "packages/engine/src/pipeline/derived/governance.ts",
+        "packages/engine/src/pipeline/derived/households.ts",
         "packages/engine/src/pipeline/environment.ts",
         "packages/engine/src/pipeline/finance.ts",
         "packages/engine/src/pipeline/fiscal.ts",
@@ -7042,6 +7184,7 @@ export const architecture = {
         "packages/engine/src/state/finance.ts",
         "packages/engine/src/state/industry.ts",
         "packages/engine/src/state/init.ts",
+        "packages/engine/src/state/openingDemography.ts",
         "packages/engine/src/state/openingFlows.ts",
         "packages/engine/src/state/spending.ts",
         "packages/engine/src/state/validate.ts",
@@ -7401,7 +7544,7 @@ export const architecture = {
         "packages/ui/src/incidence.ts",
         "packages/ui/src/industry.ts",
         "packages/ui/src/labour.ts",
-        "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/maturity.ts",
         "packages/ui/src/maturity.ts",
         "packages/ui/src/monetaryStance.ts",
@@ -7530,7 +7673,7 @@ export const architecture = {
       "packageId": "observation",
       "category": "Published projection",
       "summary": "observe() — a pure projection of what the government can see (ADR-0003). The fog itself (lag, noise, revisions, funding gates) lives in the engine's statistics step, because politics now reads the prints too; this function only attaches presentation and assembles the desk: pub…",
-      "lines": 423,
+      "lines": 424,
       "exports": [
         {
           "name": "observe",
@@ -8186,6 +8329,7 @@ export const architecture = {
         "packages/runner/src/batch.ts",
         "packages/runner/src/country-fuzz-cli.ts",
         "packages/runner/src/country-fuzz.ts",
+        "packages/runner/src/run.ts",
         "packages/runner/src/stability-cli.ts",
         "packages/runner/src/survey.ts"
       ],
@@ -8312,7 +8456,8 @@ export const architecture = {
       ],
       "imports": [
         "packages/engine/src/index.ts",
-        "packages/runner/src/debt.ts"
+        "packages/runner/src/debt.ts",
+        "packages/runner/src/policies.ts"
       ],
       "importedBy": [
         "packages/runner/src/batch.ts",
@@ -9271,7 +9416,7 @@ export const architecture = {
         "packages/ui/src/countryDraft.ts",
         "packages/ui/src/dev/ComponentGallery.tsx",
         "packages/ui/src/levers.ts",
-        "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/panels/ControlRail.tsx",
         "packages/ui/src/panels/ElectionOverlay.tsx",
         "packages/ui/src/panels/ElectionResultOverlay.tsx",
@@ -10083,40 +10228,17 @@ export const architecture = {
       "packageId": "ui",
       "category": "Components",
       "summary": "The one time-series painter. Every line, area and ribbon in the game goes through it — the wall's terminal ticker, the treasury ledger, the expenditure accounts, the finance overlay, the census.",
-      "lines": 642,
+      "lines": 556,
       "exports": [
-        {
-          "name": "ChartRegister",
-          "kind": "type",
-          "path": "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
-          "line": 50
-        },
-        {
-          "name": "ChartTrace",
-          "kind": "interface",
-          "path": "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
-          "line": 52
-        },
-        {
-          "name": "ChartRule",
-          "kind": "interface",
-          "path": "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
-          "line": 69
-        },
-        {
-          "name": "TimeSeriesChartProps",
-          "kind": "interface",
-          "path": "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
-          "line": 80
-        },
         {
           "name": "TimeSeriesChart",
           "kind": "function",
           "path": "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
-          "line": 174
+          "line": 88
         }
       ],
       "imports": [
+        "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
         "packages/ui/src/plot.ts"
       ],
       "importedBy": [
@@ -10124,6 +10246,48 @@ export const architecture = {
         "packages/ui/src/components/ui/index.ts"
       ],
       "path": "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
+      "line": 1
+    },
+    {
+      "id": "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
+      "label": "types",
+      "packageId": "ui",
+      "category": "Components",
+      "summary": "",
+      "lines": 88,
+      "exports": [
+        {
+          "name": "ChartRegister",
+          "kind": "type",
+          "path": "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
+          "line": 6
+        },
+        {
+          "name": "ChartTrace",
+          "kind": "interface",
+          "path": "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
+          "line": 8
+        },
+        {
+          "name": "ChartRule",
+          "kind": "interface",
+          "path": "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
+          "line": 25
+        },
+        {
+          "name": "TimeSeriesChartProps",
+          "kind": "interface",
+          "path": "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
+          "line": 36
+        }
+      ],
+      "imports": [
+        "packages/ui/src/plot.ts"
+      ],
+      "importedBy": [
+        "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx"
+      ],
+      "path": "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
       "line": 1
     },
     {
@@ -10162,25 +10326,25 @@ export const architecture = {
       "packageId": "ui",
       "category": "Components",
       "summary": "One tooltip for the whole game.",
-      "lines": 302,
+      "lines": 301,
       "exports": [
         {
           "name": "TooltipProps",
           "kind": "interface",
           "path": "packages/ui/src/components/ui/Tooltip/Tooltip.tsx",
-          "line": 93
+          "line": 92
         },
         {
           "name": "Tooltip",
           "kind": "function",
           "path": "packages/ui/src/components/ui/Tooltip/Tooltip.tsx",
-          "line": 105
+          "line": 104
         },
         {
           "name": "TooltipLabel",
           "kind": "function",
           "path": "packages/ui/src/components/ui/Tooltip/Tooltip.tsx",
-          "line": 279
+          "line": 278
         }
       ],
       "imports": [
@@ -10633,7 +10797,7 @@ export const architecture = {
       "packageId": "ui",
       "category": "UI core",
       "summary": "The financial system's arithmetic, out of the component.",
-      "lines": 308,
+      "lines": 307,
       "exports": [
         {
           "name": "LEVERAGE_RAIL",
@@ -10822,7 +10986,7 @@ export const architecture = {
         "packages/observation/src/index.ts"
       ],
       "importedBy": [
-        "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/panels/ControlRail.tsx",
         "packages/ui/src/panels/CountrySelect.tsx",
         "packages/ui/src/panels/HeaderBar.tsx"
@@ -11233,7 +11397,7 @@ export const architecture = {
         "packages/ui/src/components/labels.ts"
       ],
       "importedBy": [
-        "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/panels/cabinet/CapacityRow.tsx",
         "packages/ui/src/panels/cabinet/DialRow.tsx",
         "packages/ui/src/panels/cabinet/SpendingRuleRow.tsx",
@@ -11264,67 +11428,130 @@ export const architecture = {
       "packageId": "ui",
       "category": "UI core",
       "summary": "The ministry handbook: everything the game knows how to explain about itself, as data rather than as markup. Three complaints made this: nobody could find out what a lever did without pulling it (#33), the methodology behind the published figures existed only in the engine's c…",
-      "lines": 720,
+      "lines": 389,
       "exports": [
         {
           "name": "ManualEntry",
           "kind": "interface",
           "path": "packages/ui/src/manual.ts",
-          "line": 85
+          "line": 50
         },
         {
           "name": "ManualSection",
           "kind": "interface",
           "path": "packages/ui/src/manual.ts",
-          "line": 92
+          "line": 57
         },
         {
           "name": "MANUAL_CHAPTER_IDS",
           "kind": "constant",
           "path": "packages/ui/src/manual.ts",
-          "line": 100
+          "line": 65
         },
         {
           "name": "ManualChapterId",
           "kind": "type",
           "path": "packages/ui/src/manual.ts",
-          "line": 111
+          "line": 76
         },
         {
           "name": "ManualChapter",
           "kind": "interface",
           "path": "packages/ui/src/manual.ts",
-          "line": 113
+          "line": 78
         },
         {
           "name": "MANUAL_CHAPTERS",
           "kind": "constant",
           "path": "packages/ui/src/manual.ts",
-          "line": 648
+          "line": 317
         },
         {
           "name": "manualChapter",
           "kind": "function",
           "path": "packages/ui/src/manual.ts",
-          "line": 652
+          "line": 321
         },
         {
           "name": "sectionAnchor",
           "kind": "function",
           "path": "packages/ui/src/manual.ts",
-          "line": 666
+          "line": 335
         },
         {
           "name": "ManualHit",
           "kind": "interface",
           "path": "packages/ui/src/manual.ts",
-          "line": 674
+          "line": 343
         },
         {
           "name": "searchManual",
           "kind": "function",
           "path": "packages/ui/src/manual.ts",
-          "line": 694
+          "line": 363
+        }
+      ],
+      "imports": [
+        "packages/engine/src/index.ts",
+        "packages/ui/src/manual/sections.ts"
+      ],
+      "importedBy": [
+        "packages/ui/src/App.tsx",
+        "packages/ui/src/manual/sections.ts",
+        "packages/ui/src/panels/ManualOverlay.tsx"
+      ],
+      "path": "packages/ui/src/manual.ts",
+      "line": 1
+    },
+    {
+      "id": "packages/ui/src/manual/sections.ts",
+      "label": "sections",
+      "packageId": "ui",
+      "category": "UI core",
+      "summary": "Handbook sections built from the same catalogues as the player controls.",
+      "lines": 348,
+      "exports": [
+        {
+          "name": "LAST_YEAR",
+          "kind": "constant",
+          "path": "packages/ui/src/manual/sections.ts",
+          "line": 79
+        },
+        {
+          "name": "ELECTION_YEARS",
+          "kind": "constant",
+          "path": "packages/ui/src/manual/sections.ts",
+          "line": 80
+        },
+        {
+          "name": "cabinetSections",
+          "kind": "constant",
+          "path": "packages/ui/src/manual/sections.ts",
+          "line": 85
+        },
+        {
+          "name": "wallSections",
+          "kind": "constant",
+          "path": "packages/ui/src/manual/sections.ts",
+          "line": 152
+        },
+        {
+          "name": "roomSections",
+          "kind": "constant",
+          "path": "packages/ui/src/manual/sections.ts",
+          "line": 181
+        },
+        {
+          "name": "wireSections",
+          "kind": "constant",
+          "path": "packages/ui/src/manual/sections.ts",
+          "line": 237
+        },
+        {
+          "name": "runSections",
+          "kind": "constant",
+          "path": "packages/ui/src/manual/sections.ts",
+          "line": 294
         }
       ],
       "imports": [
@@ -11333,16 +11560,16 @@ export const architecture = {
         "packages/ui/src/components/labels.ts",
         "packages/ui/src/gameRules.ts",
         "packages/ui/src/levers.ts",
+        "packages/ui/src/manual.ts",
         "packages/ui/src/maturity.ts",
         "packages/ui/src/statutes.ts",
         "packages/ui/src/turbulence.ts",
         "packages/ui/src/wallPlan.ts"
       ],
       "importedBy": [
-        "packages/ui/src/App.tsx",
-        "packages/ui/src/panels/ManualOverlay.tsx"
+        "packages/ui/src/manual.ts"
       ],
-      "path": "packages/ui/src/manual.ts",
+      "path": "packages/ui/src/manual/sections.ts",
       "line": 1
     },
     {
@@ -11429,7 +11656,7 @@ export const architecture = {
         "packages/ui/src/components/BlankPlate/BlankPlate.tsx",
         "packages/ui/src/components/Gauge/Gauge.tsx",
         "packages/ui/src/components/RackStrip/RackStrip.tsx",
-        "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/panels/Instruments.tsx",
         "packages/ui/src/panels/cabinet/CapacityRow.tsx"
       ],
@@ -13073,6 +13300,7 @@ export const architecture = {
         "packages/ui/src/census.ts",
         "packages/ui/src/components/ui/PhaseChart/PhaseChart.tsx",
         "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
+        "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
         "packages/ui/src/finance.ts",
         "packages/ui/src/households.ts",
         "packages/ui/src/labour.ts",
@@ -13670,7 +13898,7 @@ export const architecture = {
         "packages/observation/src/index.ts"
       ],
       "importedBy": [
-        "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/panels/ControlRail.tsx",
         "packages/ui/src/panels/cabinet/StatuteRow.tsx"
       ],
@@ -13783,7 +14011,7 @@ export const architecture = {
         "packages/engine/src/index.ts"
       ],
       "importedBy": [
-        "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/panels/HeaderBar.tsx",
         "packages/ui/src/panels/PostingTerms.tsx",
         "packages/ui/src/panels/ReportCardOverlay.tsx"
@@ -14002,7 +14230,7 @@ export const architecture = {
       ],
       "importedBy": [
         "packages/ui/src/components/RackStrip/RackStrip.tsx",
-        "packages/ui/src/manual.ts",
+        "packages/ui/src/manual/sections.ts",
         "packages/ui/src/panels/Instruments.tsx",
         "packages/ui/src/store/gameStore.ts"
       ],
@@ -14268,6 +14496,16 @@ export const architecture = {
   "moduleEdges": [
     {
       "source": "packages/engine/src/actions/apply.ts",
+      "target": "packages/engine/src/actions/dials.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/actions/apply.ts",
+      "target": "packages/engine/src/actions/dispatch.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/actions/apply.ts",
       "target": "packages/engine/src/actions/types.ts",
       "typeOnly": true
     },
@@ -14275,16 +14513,6 @@ export const architecture = {
       "source": "packages/engine/src/actions/apply.ts",
       "target": "packages/engine/src/constants.ts",
       "typeOnly": false
-    },
-    {
-      "source": "packages/engine/src/actions/apply.ts",
-      "target": "packages/engine/src/events/file.ts",
-      "typeOnly": false
-    },
-    {
-      "source": "packages/engine/src/actions/apply.ts",
-      "target": "packages/engine/src/events/ids.ts",
-      "typeOnly": true
     },
     {
       "source": "packages/engine/src/actions/apply.ts",
@@ -14305,6 +14533,36 @@ export const architecture = {
       "source": "packages/engine/src/actions/apply.ts",
       "target": "packages/engine/src/state/spending.ts",
       "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/actions/dials.ts",
+      "target": "packages/engine/src/actions/types.ts",
+      "typeOnly": true
+    },
+    {
+      "source": "packages/engine/src/actions/dials.ts",
+      "target": "packages/engine/src/constants.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/actions/dials.ts",
+      "target": "packages/engine/src/state/schema.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/actions/dispatch.ts",
+      "target": "packages/engine/src/events/file.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/actions/dispatch.ts",
+      "target": "packages/engine/src/events/ids.ts",
+      "typeOnly": true
+    },
+    {
+      "source": "packages/engine/src/actions/dispatch.ts",
+      "target": "packages/engine/src/state/schema.ts",
+      "typeOnly": true
     },
     {
       "source": "packages/engine/src/actions/types.ts",
@@ -14938,7 +15196,12 @@ export const architecture = {
     },
     {
       "source": "packages/engine/src/pipeline/derive.ts",
-      "target": "packages/engine/src/math.ts",
+      "target": "packages/engine/src/pipeline/derived/governance.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/pipeline/derive.ts",
+      "target": "packages/engine/src/pipeline/derived/households.ts",
       "typeOnly": false
     },
     {
@@ -14948,6 +15211,36 @@ export const architecture = {
     },
     {
       "source": "packages/engine/src/pipeline/derive.ts",
+      "target": "packages/engine/src/state/schema.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/pipeline/derived/governance.ts",
+      "target": "packages/engine/src/constants.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/pipeline/derived/governance.ts",
+      "target": "packages/engine/src/math.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/pipeline/derived/governance.ts",
+      "target": "packages/engine/src/state/schema.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/pipeline/derived/households.ts",
+      "target": "packages/engine/src/constants.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/pipeline/derived/households.ts",
+      "target": "packages/engine/src/math.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/pipeline/derived/households.ts",
       "target": "packages/engine/src/state/schema.ts",
       "typeOnly": false
     },
@@ -15818,11 +16111,6 @@ export const architecture = {
     },
     {
       "source": "packages/engine/src/state/init.ts",
-      "target": "packages/engine/src/pipeline/demography.ts",
-      "typeOnly": false
-    },
-    {
-      "source": "packages/engine/src/state/init.ts",
       "target": "packages/engine/src/pipeline/derive.ts",
       "typeOnly": false
     },
@@ -15853,11 +16141,31 @@ export const architecture = {
     },
     {
       "source": "packages/engine/src/state/init.ts",
+      "target": "packages/engine/src/state/openingDemography.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/state/init.ts",
       "target": "packages/engine/src/state/openingFlows.ts",
       "typeOnly": false
     },
     {
       "source": "packages/engine/src/state/init.ts",
+      "target": "packages/engine/src/state/schema.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/state/openingDemography.ts",
+      "target": "packages/engine/src/constants.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/state/openingDemography.ts",
+      "target": "packages/engine/src/pipeline/demography.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/engine/src/state/openingDemography.ts",
       "target": "packages/engine/src/state/schema.ts",
       "typeOnly": false
     },
@@ -16185,6 +16493,11 @@ export const architecture = {
       "source": "packages/runner/src/run.ts",
       "target": "packages/runner/src/debt.ts",
       "typeOnly": false
+    },
+    {
+      "source": "packages/runner/src/run.ts",
+      "target": "packages/runner/src/policies.ts",
+      "typeOnly": true
     },
     {
       "source": "packages/runner/src/stability-cli.ts",
@@ -16803,8 +17116,18 @@ export const architecture = {
     },
     {
       "source": "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
+      "target": "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
+      "typeOnly": true
+    },
+    {
+      "source": "packages/ui/src/components/ui/TimeSeriesChart/TimeSeriesChart.tsx",
       "target": "packages/ui/src/plot.ts",
       "typeOnly": false
+    },
+    {
+      "source": "packages/ui/src/components/ui/TimeSeriesChart/types.ts",
+      "target": "packages/ui/src/plot.ts",
+      "typeOnly": true
     },
     {
       "source": "packages/ui/src/components/ui/Tooltip/Tooltip.tsx",
@@ -17018,41 +17341,56 @@ export const architecture = {
     },
     {
       "source": "packages/ui/src/manual.ts",
+      "target": "packages/ui/src/manual/sections.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/ui/src/manual/sections.ts",
+      "target": "packages/engine/src/index.ts",
+      "typeOnly": false
+    },
+    {
+      "source": "packages/ui/src/manual/sections.ts",
       "target": "packages/observation/src/index.ts",
       "typeOnly": false
     },
     {
-      "source": "packages/ui/src/manual.ts",
+      "source": "packages/ui/src/manual/sections.ts",
       "target": "packages/ui/src/components/labels.ts",
       "typeOnly": false
     },
     {
-      "source": "packages/ui/src/manual.ts",
+      "source": "packages/ui/src/manual/sections.ts",
       "target": "packages/ui/src/gameRules.ts",
       "typeOnly": false
     },
     {
-      "source": "packages/ui/src/manual.ts",
+      "source": "packages/ui/src/manual/sections.ts",
       "target": "packages/ui/src/levers.ts",
       "typeOnly": false
     },
     {
-      "source": "packages/ui/src/manual.ts",
+      "source": "packages/ui/src/manual/sections.ts",
+      "target": "packages/ui/src/manual.ts",
+      "typeOnly": true
+    },
+    {
+      "source": "packages/ui/src/manual/sections.ts",
       "target": "packages/ui/src/maturity.ts",
       "typeOnly": false
     },
     {
-      "source": "packages/ui/src/manual.ts",
+      "source": "packages/ui/src/manual/sections.ts",
       "target": "packages/ui/src/statutes.ts",
       "typeOnly": false
     },
     {
-      "source": "packages/ui/src/manual.ts",
+      "source": "packages/ui/src/manual/sections.ts",
       "target": "packages/ui/src/turbulence.ts",
       "typeOnly": false
     },
     {
-      "source": "packages/ui/src/manual.ts",
+      "source": "packages/ui/src/manual/sections.ts",
       "target": "packages/ui/src/wallPlan.ts",
       "typeOnly": false
     },
@@ -18509,7 +18847,7 @@ export const architecture = {
     {
       "source": "ui",
       "target": "engine",
-      "count": 53,
+      "count": 54,
       "typeOnlyCount": 8
     },
     {
@@ -19273,7 +19611,7 @@ export const architecture = {
       "locations": [
         {
           "path": "packages/engine/src/actions/apply.ts",
-          "line": 483
+          "line": 275
         },
         {
           "path": "packages/observation/src/observe.ts",

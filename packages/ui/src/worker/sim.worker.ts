@@ -236,7 +236,7 @@ function previewCost(actions: Parameters<typeof applyActions>[1]): void {
       cost,
       costs,
       affordable,
-      error: affordable ? undefined : `Need ${cost.toFixed(1)} PC; ${available.toFixed(1)} available.`,
+      ...(!affordable && { error: `Need ${cost.toFixed(1)} PC; ${available.toFixed(1)} available.` }),
     })
   } catch (e) {
     if (e instanceof IllegalActionError) {

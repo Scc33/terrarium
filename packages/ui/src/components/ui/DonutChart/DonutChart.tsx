@@ -20,7 +20,7 @@ export interface DonutChartProps {
   format: (value: number) => string
   size?: number
   /** an extra right-hand legend cell, per category */
-  extra?: (share: Share) => ReactNode
+  extra?: ((share: Share) => ReactNode) | undefined
   /** a heading for the extra column, kept beside the figures it explains */
   extraHeader?: ReactNode
   /** what to say when nothing sums to a positive total */

@@ -35,7 +35,6 @@ export type { TooltipSide } from './placement'
  * bubble, which is the thing this component exists to replace.
  */
 interface TooltipTriggerProps extends AriaAttributes, DOMAttributes<Element> {
-  'aria-describedby'?: string
   'data-tooltip-trigger'?: string
 }
 
@@ -52,7 +51,7 @@ function TooltipTrigger({
   onClick,
 }: {
   children: ReactElement<TooltipTriggerProps>
-  describedBy?: string
+  describedBy: string | undefined
   onPointerEnter: TriggerHandler<'onPointerEnter'>
   onPointerLeave: TriggerHandler<'onPointerLeave'>
   onPointerDown: TriggerHandler<'onPointerDown'>
@@ -97,7 +96,7 @@ export interface TooltipProps {
   delay?: number
   /** Use for an explicit help cue, never for a control whose click has its own
    * job. Pointer-click focus should not leave a bubble covering the result. */
-  openOnClick?: boolean
+  openOnClick?: boolean | undefined
 }
 
 const OPEN_EVENT = 'terrarium:tooltip-open'

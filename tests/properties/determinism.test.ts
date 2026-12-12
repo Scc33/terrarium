@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSave, hashState, init, replay, step, validate, STANDARD_RULES } from '@terrarium/engine'
+import { createSave, hashState, init, replay, step, validate, STANDARD_RULES, type SaveFile } from '@terrarium/engine'
 import { fuelTaxAtQ8, standardCountry } from '@terrarium/fixtures'
 import { runOne } from '../../packages/runner/src/run'
 import { randomPolicy } from '../../packages/runner/src/batch'
@@ -49,11 +49,14 @@ describe('replay determinism', () => {
     })
 
     // a save written before the rule set names only the tenure rule
-    const legacyGod = { ...createSave(standardCountry, 'replay-god', [], 0), rules: undefined, mode: 'god' as const }
+    const god: SaveFile = createSave(standardCountry, 'replay-god', [], 0)
+    delete god.rules
+    const legacyGod = { ...god, mode: 'god' as const }
     expect(replay(legacyGod).meta.rules.protectedTenure).toBe(true)
     expect(replay(legacyGod).meta.rules.unlimitedCapital).toBe(false)
 
-    const legacySave = { ...createSave(standardCountry, 'replay-legacy', [], 0), rules: undefined }
+    const legacySave: SaveFile = createSave(standardCountry, 'replay-legacy', [], 0)
+    delete legacySave.rules
     expect(replay(legacySave).meta.rules).toEqual(STANDARD_RULES)
   })
 })

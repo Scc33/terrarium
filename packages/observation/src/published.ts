@@ -31,8 +31,8 @@ import type {
   Turbulence,
   YieldCurve,
   BondContract,
+  WealthPrint,
 } from '@terrarium/engine'
-import type { WealthPrint } from '@terrarium/engine'
 export { HOUSEHOLD_WEALTH_COMPONENT_IDS } from '@terrarium/engine'
 export type { WealthPrint, HouseholdWealth, HouseholdWealthComponentId } from '@terrarium/engine'
 import type { LongRunReading, LongRunRecordId } from './longRun'

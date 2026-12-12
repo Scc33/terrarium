@@ -25,7 +25,7 @@ export function BlankPlate({
   availability?: Exclude<InstrumentAvailability, 'reporting'>
   currentCapacity?: number
   fundedAt?: number
-  onOpenCapacity?: () => void
+  onOpenCapacity?: (() => void) | undefined
 }) {
   const t = NAMES[indicator]
   const awaiting = availability === 'awaiting'

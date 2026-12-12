@@ -99,7 +99,7 @@ function MarketChart({
   const markRule: ChartRule[] =
     mark === undefined
       ? []
-      : [{ axis: 'y', at: mark, label: markLabel, color: 'var(--color-dossier-warn)', opacity: 0.6, dashed: true }]
+      : [{ axis: 'y', at: mark, ...(markLabel && { label: markLabel }), color: 'var(--color-dossier-warn)', opacity: 0.6, dashed: true }]
 
   return (
     <ChartFrame

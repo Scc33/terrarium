@@ -7,6 +7,8 @@ import { createNodeResolver, importX } from 'eslint-plugin-import-x'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { importsStayWithin } from './tools/lint/importsStayWithin.js'
+import { MODULE_LINE_BASELINE, NEW_MODULE_LINE_CAP } from './tools/lint/moduleLimits.ts'
 
 // Every extension TypeScript compiles. A matcher spelled `*.ts` skips an
 // `.mts` beside it, and a file no block matches is not linted at all — so
@@ -19,59 +21,6 @@ const NO_IO = 'engine depends on nothing and reads no environment (§1.1) — re
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const ENGINE_SRC = path.join(ROOT, 'packages/engine/src')
 const OBSERVATION_SRC = path.join(ROOT, 'packages/observation/src')
-
-// A package's dependencies enforced literally: an import is legal iff it is a
-// relative specifier that resolves inside `root`, or a bare specifier on the
-// `allow` list. For the engine that list is empty — "depends on nothing" —
-// which subsumes React, the workspace siblings, node builtins and any npm
-// package at once; observation allows exactly its one declared dependency.
-// Resolution is the point: a relative path can still leave —
-// `../../observation/src` from src/index.ts resolves, and the root tsconfig
-// typechecks it — and no pattern over specifier TEXT can tell `./a/../../b`
-// (stays) from `./../..` (leaves) or see through `../engine/./src`;
-// resolving against the importing file can. Dynamic `import()` is not here
-// because both blocks ban it outright — but `typeof import('x').y` in a
-// TYPE position is a `TSImportType`, not an `ImportExpression`, and a
-// type-only dependency on an unpublished module is still a dependency.
-// `consistent-type-imports` already forbids that syntax repo-wide; the
-// boundary checks it anyway so it does not hang off a style preference.
-const RELATIVE_SPECIFIER = /^\.\.?(\/|$)/
-
-const importsStayWithin = {
-  meta: {
-    type: 'problem',
-    schema: [
-      {
-        type: 'object',
-        properties: {
-          root: { type: 'string' },
-          allow: { type: 'array', items: { type: 'string' } },
-          message: { type: 'string' },
-        },
-        required: ['root'],
-      },
-    ],
-  },
-  create(context) {
-    const { root, allow = [], message = NO_IO } = context.options[0]
-    const dir = path.dirname(context.filename)
-    const check = (source) => {
-      const spec = source?.value
-      if (typeof spec !== 'string') return
-      const inside = RELATIVE_SPECIFIER.test(spec)
-        ? !path.relative(root, path.resolve(dir, spec)).startsWith('..')
-        : allow.includes(spec)
-      if (!inside) context.report({ node: source, message })
-    }
-    const declaration = (node) => check(node.source)
-    return {
-      ImportDeclaration: declaration,
-      ExportNamedDeclaration: declaration,
-      ExportAllDeclaration: declaration,
-      TSImportType: (node) => check(node.argument?.literal),
-    }
-  },
-}
 
 const NO_CLOCK = 'The sim must be pure — no wall-clock reads. `new Date(value)` is arithmetic and is fine.'
 
@@ -170,7 +119,40 @@ const MAGIC_NUMBER_OPTIONS = {
 }
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/node_modules', '**/coverage']),
+  globalIgnores(['**/dist', '**/node_modules', '**/coverage', 'playwright-report', 'test-results']),
+  {
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+    rules: {
+      'array-callback-return': 'error',
+      'no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
+      'no-promise-executor-return': 'error',
+      'no-return-assign': 'error',
+      'no-template-curly-in-string': 'error',
+      'no-unmodified-loop-condition': 'error',
+      'no-unreachable-loop': 'error',
+      'no-useless-return': 'error',
+      'prefer-object-spread': 'error',
+      'eol-last': ['error', 'always'],
+      'max-lines': ['error', NEW_MODULE_LINE_CAP],
+    },
+  },
+  ...Object.entries(MODULE_LINE_BASELINE).map(([file, limit]) => ({
+    files: [file],
+    rules: { 'max-lines': ['error', limit] },
+  })),
+  {
+    // This exact file is regenerated and verified by architecture:check.
+    files: ['packages/architecture-visualizer/src/generated/architecture.ts'],
+    rules: { 'max-lines': 'off' },
+  },
+  {
+    files: ['**/*.{js,mjs,cjs}'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
+  },
   {
     files: [TS],
     // The type-checked set, not `recommended` (#237): the store talks to the
@@ -189,6 +171,19 @@ export default defineConfig([
     },
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
+      '@typescript-eslint/no-deprecated': 'error',
+      '@typescript-eslint/no-dynamic-delete': 'error',
+      '@typescript-eslint/no-misused-spread': 'error',
+      '@typescript-eslint/no-non-null-asserted-optional-chain': 'error',
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
+      '@typescript-eslint/no-unnecessary-template-expression': 'error',
+      '@typescript-eslint/no-unnecessary-type-arguments': 'error',
+      '@typescript-eslint/no-unnecessary-type-conversion': 'error',
+      '@typescript-eslint/no-unnecessary-type-parameters': 'error',
+      '@typescript-eslint/only-throw-error': 'error',
+      '@typescript-eslint/restrict-plus-operands': ['error', { allowNumberAndString: false }],
+      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
       // What the type checker was wired in for. All four reported zero when
       // switched on — the async code was already right — so these hold a
       // line rather than clear a backlog, and they are spelled out so a
@@ -265,7 +260,7 @@ export default defineConfig([
       // a pure deterministic core has nothing to say to the console
       'no-console': 'error',
       // Engine-scoped: reading a clock is legitimate elsewhere — runner,
-      // worker/trial.ts and every tools/measure-*.ts time themselves.
+      // worker/trial.ts and every tools/studies/measure-*.ts time themselves.
       'no-restricted-properties': ['error', ...DETERMINISM_PROPERTIES],
       // "Reads no environment" as an allowlist rather than a list of names:
       // this block declares no `globals`, so the only identifiers the engine
@@ -296,7 +291,7 @@ export default defineConfig([
         // so the import rule cannot see it either.
         { selector: 'JSXElement, JSXFragment', message: NO_IO },
       ],
-      'boundary/imports-stay-within': ['error', { root: ENGINE_SRC }],
+      'boundary/imports-stay-within': ['error', { root: ENGINE_SRC, message: NO_IO }],
     },
   },
   {

@@ -81,6 +81,12 @@ pnpm architecture:scan   # redraw the map of the source that the in-game atlas r
 pnpm architecture:check  # fail if that map no longer describes the repository
 ```
 
+Keep JavaScript and TypeScript files within **600 lines**, including comments and blank lines.
+Some existing modules have [individual limits](tools/lint/moduleLimits.ts). When splitting a
+module, group code by the decision it owns and keep related tests close to that responsibility.
+See [ADR-0052](docs/adr/0052-source-file-limits.md) for the counting rules and exceptions.
+Balance studies live in [tools/studies](tools/studies) and run through their existing pnpm commands.
+
 The validation strategy matches the kind of claim being made: exact golden replays catch any
 state movement, statistical properties and runners test behavior across seeds and countries,
 contract tests protect the fog boundary, and Playwright checks the rendered war room in a real

@@ -15,7 +15,7 @@ export interface MetricProps extends HTMLAttributes<HTMLDivElement> {
   label: string
   value: string
   detail?: string
-  tone?: MetricTone
+  tone?: MetricTone | undefined
   inverted?: boolean
   compact?: boolean
 }
